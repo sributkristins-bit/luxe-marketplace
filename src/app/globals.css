@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-ivory: #f8f5ee;
+  --color-offwhite: #efebe2;
+  --color-stone: #e6e1d6;
+  --color-line: #ddd7ca;
+  --color-ink: #0e0e0d;
+  --color-charcoal: #333230;
+  --color-muted: #69665f;
+  --font-display: var(--font-cormorant), var(--font-serif-thai), Georgia, serif;
+  --font-sans: var(--font-sans-thai), system-ui, sans-serif;
+}
+
+body {
+  background: var(--color-ivory);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+}
