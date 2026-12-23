@@ -24,8 +24,11 @@ interface ProductRow {
   seller_id: string;
   listed_at: string;
   image_url: string | null;
+  image_path: string | null;
   seller: SellerRow;
 }
+
+const sellerColumns = "id, display_name, province, joined_year, is_verified";
 
 const toSeller = (row: SellerRow): Seller => ({
   id: row.id,
@@ -44,7 +47,11 @@ const toProduct = (row: ProductRow): ProductWithSeller => ({
   priceThb: row.price_thb,
   sellerId: row.seller_id,
   listedAt: row.listed_at,
-  imageUrl: row.image_url,
+  imageUrl:
+    row.image_url ??
+    (row.image_path
+      ? `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/product-images/${row.image_path}`
+      : null),
   seller: toSeller(row.seller),
 });
 
@@ -71,7 +78,7 @@ export async function getAllProducts(): Promise<ProductWithSeller[]> {
   }
   const { data, error } = await supabase
     .from("products")
-    .select("*, seller:sellers(*)")
+    .select(`*, seller:sellers(${sellerColumns})`)
     .eq("status", "active")
     .order("listed_at", { ascending: false });
   if (error) return fail(error.message);
@@ -88,7 +95,7 @@ export async function getProduct(id: string): Promise<ProductWithSeller | null> 
 
 export async function getSeller(id: string): Promise<Seller | null> {
   if (!supabase) return sellers.find((s) => s.id === id) ?? null;
-  const { data, error } = await supabase.from("sellers").select("*").eq("id", id).maybeSingle();
+  const { data, error } = await supabase.from("sellers").select(sellerColumns).eq("id", id).maybeSingle();
   if (error) return fail(error.message);
   return data ? toSeller(data as SellerRow) : null;
 }
