@@ -1,16 +1,19 @@
 import Link from "next/link";
 import { ProductArt } from "@/components/ProductArt";
-import { conditionLabel, formatThb } from "@/lib/format";
+import { availabilityLabel, conditionLabel, formatThb } from "@/lib/format";
 import type { ProductWithSeller } from "@/types";
 
 export function ProductCard({ product }: { product: ProductWithSeller }) {
   return (
     <Link href={`/products/${product.id}`} className="group block">
-      <div className="aspect-[4/5] bg-offwhite p-6 text-charcoal transition-colors group-hover:bg-stone">
+      <div className="relative aspect-[4/5] bg-offwhite p-6 text-charcoal transition-colors group-hover:bg-stone">
         {product.imageUrl ? (
           <img src={product.imageUrl} alt={product.title} className="h-full w-full object-cover" />
         ) : (
           <ProductArt category={product.category} label={product.title} />
+        )}
+        {product.availability && product.availability !== "available" && (
+          <span className="absolute left-3 top-3 bg-ink px-3 py-1 text-xs text-ivory">{availabilityLabel[product.availability]}</span>
         )}
       </div>
       <p className="mt-4 font-display text-xl">{product.brand}</p>

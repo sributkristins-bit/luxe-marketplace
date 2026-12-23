@@ -2,7 +2,7 @@
 // มีค่าใน .env.local = อ่านจาก Supabase, ไม่มี = ใช้ Mock
 import { categories, products, sellers } from "@/data/mock";
 import { supabase } from "@/lib/supabase";
-import type { Category, CategorySlug, Condition, ProductWithSeller, Seller } from "@/types";
+import type { Availability, Category, CategorySlug, Condition, ProductWithSeller, Seller } from "@/types";
 
 export const dataSource = supabase ? "supabase" : "mock";
 
@@ -25,6 +25,7 @@ interface ProductRow {
   listed_at: string;
   image_url: string | null;
   image_path: string | null;
+  availability?: Availability;
   seller: SellerRow;
 }
 
@@ -46,6 +47,7 @@ const toProduct = (row: ProductRow): ProductWithSeller => ({
   condition: row.condition,
   priceThb: row.price_thb,
   sellerId: row.seller_id,
+  availability: row.availability ?? "available",
   listedAt: row.listed_at,
   imageUrl:
     row.image_url ??

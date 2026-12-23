@@ -3,6 +3,8 @@ export type CategorySlug = "bags" | "watches" | "jewelry" | "shoes" | "clothing"
 
 export type Condition = "new" | "excellent" | "very_good" | "good";
 
+export type Availability = "available" | "reserved" | "sold";
+
 export interface Category {
   slug: CategorySlug;
   nameTh: string;
@@ -30,6 +32,8 @@ export interface Product {
   listedAt: string;
   /** ถ้าไม่มีรูปจริง จะแสดงภาพวาดแทน */
   imageUrl: string | null;
+  /** ไม่มีค่า = ยังว่าง */
+  availability?: Availability;
 }
 
 export interface ProductWithSeller extends Product {

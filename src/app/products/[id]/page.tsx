@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProductArt } from "@/components/ProductArt";
 import { ProductCard } from "@/components/ProductCard";
-import { conditionLabel, formatThb } from "@/lib/format";
+import { availabilityLabel, conditionLabel, formatThb } from "@/lib/format";
 import { getAllProducts, getCategories, getProduct } from "@/lib/repository";
 
 export default async function ProductPage({ params }: { params: Promise<{ id: string }> }) {
@@ -34,6 +34,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
           <p className="mt-6 text-2xl font-medium">{formatThb(product.priceThb)}</p>
           <dl className="mt-8 divide-y divide-line border-y border-line text-sm">
             {[
+              ["สถานะ", availabilityLabel[product.availability ?? "available"]],
               ["สภาพ", conditionLabel[product.condition]],
               ["หมวดหมู่", category?.nameTh],
               ["ลงขายเมื่อ", new Date(product.listedAt).toLocaleDateString("th-TH", { dateStyle: "long", timeZone: "UTC" })],
