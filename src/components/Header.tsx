@@ -5,7 +5,7 @@ const links = [
   { href: "/category/bags", label: "กระเป๋า" },
   { href: "/category/watches", label: "นาฬิกา" },
   { href: "/sell", label: "ลงขาย" },
-  { href: "/login", label: "เข้าสู่ระบบ" },
+  { href: "/login", label: "บัญชี" },
 ];
 
 export function Header() {
