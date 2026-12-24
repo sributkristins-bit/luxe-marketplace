@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { startChat } from "@/app/chat/actions";
 import { ProductArt } from "@/components/ProductArt";
 import { ProductCard } from "@/components/ProductCard";
+import { SubmitButton } from "@/components/SubmitButton";
 import { availabilityLabel, conditionLabel, formatThb } from "@/lib/format";
 import { getAllProducts, getCategories, getProduct } from "@/lib/repository";
 
@@ -45,9 +47,20 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
               </div>
             ))}
           </dl>
-          <button type="button" disabled className="mt-8 w-full cursor-not-allowed border border-line px-8 py-4 text-sm text-muted">
-            ติดต่อผู้ขาย (Mock ยังไม่เปิดใช้งาน)
-          </button>
+          {/^[0-9a-f-]{36}$/.test(seller.id) ? (
+            <div className="mt-8 grid gap-3 sm:grid-cols-2">
+              <form action={startChat.bind(null, product.id, false)}>
+                <SubmitButton className="w-full border border-ink px-6 py-4 text-sm">แชทกับร้าน</SubmitButton>
+              </form>
+              {(product.availability ?? "available") === "available" && (
+                <form action={startChat.bind(null, product.id, true)}>
+                  <SubmitButton className="w-full bg-ink px-6 py-4 text-sm text-ivory hover:bg-charcoal">จองสินค้า</SubmitButton>
+                </form>
+              )}
+            </div>
+          ) : (
+            <p className="mt-8 border border-line px-6 py-4 text-center text-sm text-muted">สินค้าตัวอย่าง ยังแชทและจองไม่ได้</p>
+          )}
           <div className="mt-8 bg-offwhite p-6 text-sm">
             <p className="text-muted">ผู้ขาย</p>
             <p className="mt-1 font-display text-2xl">{seller.displayName}</p>

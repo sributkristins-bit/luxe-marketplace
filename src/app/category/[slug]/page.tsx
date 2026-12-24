@@ -44,7 +44,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
         <Link href={`/products?category=${slug}`} className="underline underline-offset-8">ตัวกรองเพิ่มเติม</Link>
       </div>
 
-      <p className="mt-6 text-sm text-muted">{results.length} รายการ (ข้อมูลตัวอย่าง)</p>
+      <p className="mt-6 text-sm text-muted">{results.length} รายการ</p>
       {results.length === 0 ? (
         <p className="py-16 text-center">ยังไม่มีสินค้าในหมวดนี้</p>
       ) : (

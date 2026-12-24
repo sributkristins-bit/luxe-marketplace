@@ -5,8 +5,8 @@ import type { ProductWithSeller } from "@/types";
 
 export function ProductCard({ product }: { product: ProductWithSeller }) {
   return (
-    <Link href={`/products/${product.id}`} className="group block">
-      <div className="relative aspect-[4/5] bg-offwhite p-6 text-charcoal transition-colors group-hover:bg-stone">
+    <Link href={`/products/${product.id}`} className="reveal group block">
+      <div className="zoom relative aspect-[4/5] bg-offwhite p-6 text-charcoal transition-colors group-hover:bg-stone">
         {product.imageUrl ? (
           <img src={product.imageUrl} alt={product.title} className="h-full w-full object-cover" />
         ) : (

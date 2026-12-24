@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { updateListing } from "../actions";
+import { BrandSelect } from "@/components/BrandSelect";
 import { ImageInput } from "@/components/ImageInput";
 import { createAuthClient } from "@/lib/auth";
 import { conditionLabel } from "@/lib/format";
@@ -42,9 +43,9 @@ export default async function EditPage({ params, searchParams }: {
         <label className="sm:col-span-2">ชื่อสินค้า
           <input name="title" required minLength={3} maxLength={120} defaultValue={item.title} className={field} />
         </label>
-        <label>แบรนด์
-          <input name="brand" required maxLength={60} defaultValue={item.brand} className={field} />
-        </label>
+        <div className="sm:col-span-2">แบรนด์
+          <BrandSelect className={field} defaultValue={item.brand} />
+        </div>
         <label>ราคา (บาท)
           <input type="number" name="price" required min={1} max={100000000} step={1} defaultValue={item.price_thb} className={field} />
         </label>

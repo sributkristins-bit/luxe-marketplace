@@ -63,7 +63,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
         </div>
       </form>
 
-      <p role="status" className="mt-6 text-sm text-muted">พบ {results.length} รายการ (ข้อมูลตัวอย่าง)</p>
+      <p role="status" className="mt-6 text-sm text-muted">พบ {results.length} รายการ</p>
 
       {results.length === 0 ? (
         <p className="py-16 text-center">ไม่พบสินค้าตามเงื่อนไข ลองล้างตัวกรอง หรือตรวจว่าราคาต่ำสุดไม่เกินราคาสูงสุด</p>

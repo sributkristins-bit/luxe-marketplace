@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { createListing, setAvailability } from "./actions";
+import { BrandSelect } from "@/components/BrandSelect";
 import { ImageInput } from "@/components/ImageInput";
 import { createAuthClient } from "@/lib/auth";
 import { availabilityLabel, conditionLabel, formatThb } from "@/lib/format";
@@ -39,7 +40,7 @@ export default async function SellPage({ searchParams }: { searchParams: Promise
     supabase.from("sellers").select("id, display_name").eq("id", userId).maybeSingle(),
     supabase.from("products").select("id, title, brand, price_thb, status, availability").eq("seller_id", userId).order("listed_at", { ascending: false }),
   ]);
-  if (seller.error || mine.error) throw new Error("อ่านข้อมูลผู้ขายไม่สำเร็จ ตรวจว่ารัน step4c.sql และ step5a.sql แล้ว");
+  if (seller.error || mine.error) throw new Error("อ่านข้อมูลผู้ขายไม่สำเร็จ ตรวจว่ารัน step4c.sql และ step5.sql แล้ว");
   const items: { id: string; title: string; brand: string; price_thb: number; status: string; availability: string }[] = mine.data ?? [];
 
   return (
@@ -61,9 +62,9 @@ export default async function SellPage({ searchParams }: { searchParams: Promise
         <label className="sm:col-span-2">ชื่อสินค้า
           <input name="title" required minLength={3} maxLength={120} className={field} />
         </label>
-        <label>แบรนด์
-          <input name="brand" required maxLength={60} className={field} />
-        </label>
+        <div className="sm:col-span-2">แบรนด์
+          <BrandSelect className={field} />
+        </div>
         <label>ราคา (บาท)
           <input type="number" name="price" required min={1} max={100000000} step={1} className={field} />
         </label>

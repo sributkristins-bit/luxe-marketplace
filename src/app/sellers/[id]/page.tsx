@@ -17,7 +17,7 @@ export default async function SellerPage({ params }: { params: Promise<{ id: str
           {seller.province} · เข้าร่วมปี {seller.joinedYear + 543}
           {seller.isVerified ? " · ยืนยันแล้ว (ตัวอย่าง)" : " · ยังไม่ยืนยัน"}
         </p>
-        <p className="mt-2 text-xs text-muted">เว็บต้นแบบ ยังซื้อขายจริงไม่ได้</p>
+        <p className="mt-2 text-xs text-muted">เว็บต้นแบบ อยู่ระหว่างทดสอบ</p>
       </div>
       <h2 className="mt-12 font-display text-3xl">สินค้าของผู้ขาย ({items.length})</h2>
       <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4">
