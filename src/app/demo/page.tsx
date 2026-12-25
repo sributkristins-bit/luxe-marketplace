@@ -1,5 +1,5 @@
-import { DemoApp } from "@/demo/DemoApp";
+import { redirect } from "next/navigation";
 
-export default function DemoPage() {
-  return <DemoApp />;
+export default function DemoPage(): never {
+  redirect("/");
 }
