@@ -95,15 +95,15 @@ function Metric({ label, value, note }: { label: string; value: string | number;
 
 function AdminTabs({ active, counts }: { active: Tab; counts: Partial<Record<Tab, number>> }) {
   return (
-    <nav aria-label="เมนูแอดมิน" className="mt-7 flex gap-2 overflow-x-auto border-y border-line bg-white/70 py-2">
+    <nav aria-label="เมนูแอดมิน" className="mt-5 flex snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain border-y border-line bg-white/70 py-2 [scrollbar-width:thin] sm:mt-7">
       {tabs.map((tab) => (
         <Link
           key={tab.id}
           href={`/admin?tab=${tab.id}`}
           aria-current={active === tab.id ? "page" : undefined}
           className={active === tab.id
-            ? "flex shrink-0 items-center gap-2 bg-ink px-4 py-3 text-xs text-ivory"
-            : "flex shrink-0 items-center gap-2 px-4 py-3 text-xs text-muted transition hover:bg-offwhite hover:text-ink"}
+            ? "flex min-h-11 shrink-0 snap-start items-center gap-2 bg-ink px-4 py-3 text-xs text-ivory"
+            : "flex min-h-11 shrink-0 snap-start items-center gap-2 px-4 py-3 text-xs text-muted transition hover:bg-offwhite hover:text-ink"}
         >
           {tab.label}
           {typeof counts[tab.id] === "number" && counts[tab.id]! > 0 && (
@@ -345,7 +345,7 @@ export default async function AdminDashboardPage({
           {search && <Link href={roleFilter ? `/admin?tab=members&status=${roleFilter}` : "/admin?tab=members"} className="self-center px-2 text-xs underline">ล้างคำค้น</Link>}
         </form>
         {error && <p role="alert" className="mt-5 border border-alert/30 bg-white p-4 text-sm text-alert">โหลดข้อมูลสมาชิกไม่สำเร็จ</p>}
-        <div className="mt-5 overflow-x-auto border border-line bg-white">
+        <div className="mt-5 max-w-full overflow-x-auto overscroll-x-contain border border-line bg-white [scrollbar-width:thin]">
           <table className="w-full min-w-[760px] text-left text-sm">
             <thead className="bg-offwhite text-xs text-muted"><tr><th className="p-3 font-normal">สมาชิก</th><th className="p-3 font-normal">ประเภทบัญชีปัจจุบัน</th><th className="p-3 font-normal">สมัครเมื่อ</th><th className="p-3 font-normal">รหัสย่อ</th><th className="p-3 font-normal">จัดการบทบาท</th></tr></thead>
             <tbody>{rows.map((row) => <tr key={row.user_id} className="border-t border-line align-top"><td className="p-3">{row.display_name ?? "สมาชิก LUXE MARKET"}</td><td className="p-3">{row.account_role === "admin" ? "ผู้ดูแล" : row.account_role === "seller" ? "ผู้ขาย" : "ผู้ซื้อ"}</td><td className="p-3 text-xs">{dateLabel(row.created_at)}</td><td className="p-3 font-mono text-xs text-muted">{row.user_id.slice(0, 8)}…</td><td className="p-3">
