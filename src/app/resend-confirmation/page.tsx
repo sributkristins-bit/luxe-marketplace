@@ -1,0 +1,51 @@
+import Link from "next/link";
+import { resendSignupConfirmation } from "./actions";
+
+const field = "mt-1 w-full border border-line bg-white px-4 py-3 text-base text-ink";
+
+export default async function ResendConfirmationPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ message?: string }>;
+}) {
+  const { message } = await searchParams;
+
+  return (
+    <section className="mx-auto max-w-xl px-4 py-14 sm:py-20">
+      <p className="text-xs tracking-[0.25em] text-muted">LUXE MARKET / ACCOUNT</p>
+      <h1 className="mt-3 font-display text-4xl">ยืนยันอีเมลอีกครั้ง</h1>
+      <p className="mt-4 text-sm leading-7 text-muted">
+        กรอกอีเมลที่ใช้สมัคร ระบบจะส่งลิงก์ยืนยันบัญชีให้ใหม่ หากบัญชียังรอยืนยันอยู่
+      </p>
+
+      {message === "sent" && (
+        <p role="status" className="mt-5 border border-line bg-offwhite p-4 text-sm leading-6">
+          ส่งคำขอแล้ว กรุณาตรวจสอบกล่องจดหมายและโฟลเดอร์จดหมายขยะ แล้วกดลิงก์ยืนยันในอีเมล
+        </p>
+      )}
+      {message === "failed" && (
+        <p role="alert" className="mt-5 border border-line bg-offwhite p-4 text-sm leading-6">
+          ส่งอีเมลไม่สำเร็จ อาจติดข้อจำกัดการส่งอีเมล กรุณาลองใหม่ภายหลัง
+        </p>
+      )}
+      {message === "invalid" && <p role="alert" className="mt-5 text-sm">กรุณากรอกอีเมลให้ถูกต้อง</p>}
+      {message === "config" && <p role="alert" className="mt-5 text-sm">ระบบสมาชิกยังไม่ได้ตั้งค่า กรุณาติดต่อผู้ดูแล</p>}
+
+      <form action={resendSignupConfirmation} className="mt-7 grid gap-4 border border-line bg-offwhite p-5 sm:p-7">
+        <label className="text-sm">
+          อีเมล
+          <input name="email" type="email" required autoComplete="email" className={field} />
+        </label>
+        <button className="min-h-12 bg-ink px-5 py-3 text-sm text-ivory">
+          ส่งอีเมลยืนยันอีกครั้ง
+        </button>
+      </form>
+
+      <p className="mt-7 text-sm text-muted">
+        ยืนยันอีเมลแล้วแต่จำรหัสผ่านไม่ได้?{" "}
+        <Link href="/forgot-password" className="underline underline-offset-4">ตั้งรหัสผ่านใหม่</Link>
+      </p>
+      <p className="mt-3 text-sm"><Link href="/login" className="underline underline-offset-4">กลับไปหน้าเข้าสู่ระบบ</Link></p>
+    </section>
+  );
+}
