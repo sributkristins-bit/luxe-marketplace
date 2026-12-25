@@ -52,14 +52,12 @@ export async function updateProductStatus(form: FormData) {
     redirect(adminUrl("products", "sold_cannot_publish"));
   }
 
-  const { data, error } = await supabase
-    .from("products")
-    .update({ status })
-    .eq("id", id)
-    .select("id,title,status")
-    .maybeSingle();
+  const { error } = await supabase.rpc("admin_set_product_status", {
+    p_product_id: id,
+    p_status: status,
+  });
 
-  if (error || !data) redirect(adminUrl("products", "action_failed"));
+  if (error) redirect(adminUrl("products", "action_failed"));
 
   const logged = await audit(
     supabase,
@@ -67,7 +65,7 @@ export async function updateProductStatus(form: FormData) {
     "product.status_changed",
     "product",
     id,
-    `เปลี่ยนสถานะประกาศ “${String(data.title).slice(0, 100)}” เป็น ${status}`,
+    `เปลี่ยนสถานะประกาศ “${String(current.title).slice(0, 100)}” เป็น ${status}`,
   );
 
   revalidatePath("/");
