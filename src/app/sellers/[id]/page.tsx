@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { ProductCard } from "@/components/ProductCard";
 import { getAllProducts, getSeller } from "@/lib/repository";
+import { SellerReputation } from "@/components/SellerReputation";
 
 export default async function SellerPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -19,6 +20,7 @@ export default async function SellerPage({ params }: { params: Promise<{ id: str
         </p>
         <p className="mt-2 text-xs text-muted">เว็บต้นแบบ อยู่ระหว่างทดสอบ</p>
       </div>
+      <SellerReputation sellerId={seller.id} />
       <h2 className="mt-12 font-display text-3xl">สินค้าของผู้ขาย ({items.length})</h2>
       <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4">
         {items.map((p) => <ProductCard key={p.id} product={p} />)}
