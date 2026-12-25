@@ -17,11 +17,11 @@ export default async function EditStorePage({ searchParams }: { searchParams: Pr
   if (!supabase || !userId) redirect("/login");
   const { data: seller } = await supabase.from("sellers").select("display_name,province,bio,store_slug,avatar_path,banner_path").eq("id", userId).maybeSingle();
   if (!seller) return <section className="mx-auto max-w-xl px-4 py-20"><h1 className="font-display text-3xl">ยังไม่มีหน้าร้านค้า</h1><p className="mt-3 text-sm text-muted">กรุณาลงทะเบียนเป็นผู้ขายก่อน</p><Link href="/register/seller" className="mt-5 inline-block underline">ลงทะเบียนผู้ขาย</Link></section>;
-  return <section className="mx-auto max-w-2xl px-4 py-12">
+  return <section className="mx-auto w-full max-w-2xl px-3 py-8 sm:px-4 sm:py-12">
     <Link href="/sell" className="text-sm underline underline-offset-4">กลับไปจัดการสินค้า</Link>
-    <h1 className="mt-5 font-display text-4xl">แก้ไขหน้าร้านค้า</h1>
+    <h1 className="mt-5 font-display text-3xl sm:text-4xl">แก้ไขหน้าร้านค้า</h1>
     {message && messages[message] && <p role="status" className="mt-4 border border-line p-3 text-sm">{messages[message]}</p>}
-    <form action={updateStorefront} className="mt-8 grid gap-5 bg-offwhite p-5 sm:p-8">
+    <form action={updateStorefront} className="mt-6 grid min-w-0 gap-4 bg-offwhite p-4 sm:mt-8 sm:gap-5 sm:p-8">
       <label className="text-sm">ชื่อร้าน<input name="name" required minLength={2} maxLength={50} defaultValue={seller.display_name} className={field}/></label>
       <label className="text-sm">URL ร้านค้า (ภาษาอังกฤษ ตัวเลข และขีดกลาง)<input name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" defaultValue={seller.store_slug ?? ""} placeholder="my-luxury-store" className={field}/></label>
       <label className="text-sm">จังหวัด<input name="province" required minLength={2} maxLength={50} defaultValue={seller.province} className={field}/></label>
