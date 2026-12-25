@@ -21,8 +21,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(new URL("/login?message=oauth_failed", url.origin));
   }
 
-  // These values are used only to create the account's initial role/profile.
-  // The database RPC keeps an existing profile's role unchanged and never accepts admin.
+  // Preserve an existing Admin profile; never grant Admin from user-editable metadata.
   const metadata = user.user_metadata ?? {};
   const roleParam = url.searchParams.get("role");
   const requestedRole = roleParam === "seller" ? "seller" : "buyer";
@@ -46,6 +45,13 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(new URL("/login?message=profile_failed", url.origin));
   }
 
-  const finalRole = accountRole === "seller" ? "seller" : "buyer";
-  return NextResponse.redirect(new URL(finalRole === "seller" ? "/sell" : "/products", url.origin));
+  // Allow only this fixed internal destination; never accept an arbitrary redirect URL.
+  if (url.searchParams.get("next") === "/reset-password") {
+    return NextResponse.redirect(new URL("/reset-password", url.origin));
+  }
+
+  if (accountRole === "admin") {
+    return NextResponse.redirect(new URL("/admin", url.origin));
+  }
+  return NextResponse.redirect(new URL(accountRole === "seller" ? "/sell" : "/products", url.origin));
 }
