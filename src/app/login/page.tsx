@@ -4,6 +4,7 @@ import { startSocialLogin } from "@/app/register/actions";
 import { createAuthClient } from "@/lib/auth";
 
 const messages: Record<string, string> = {
+  wishlist_login: "เข้าสู่ระบบก่อนเพื่อบันทึกสินค้าที่ชอบ",
   config: "ยังไม่ได้ตั้งค่า Supabase ใน .env.local",
   login_failed: "เข้าสู่ระบบไม่สำเร็จ ตรวจอีเมลและรหัสผ่านอีกครั้ง",
   signup_failed: "สมัครไม่สำเร็จ อีเมลนี้อาจสมัครแล้ว หรือรูปแบบไม่ถูกต้อง",
