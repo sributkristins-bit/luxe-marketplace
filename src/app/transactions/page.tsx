@@ -55,7 +55,7 @@ export default async function TransactionsPage({
   if (!supabase || !userId) {
     return (
       <section className="mx-auto max-w-3xl px-4 py-20 text-center">
-        <h1 className="font-display text-4xl">ประวัติการซื้อขาย</h1>
+        <h1 className="font-display text-3xl sm:text-4xl">ประวัติการซื้อขาย</h1>
         <p className="mt-4 text-sm text-muted">เข้าสู่ระบบเพื่อดูและยืนยันรายการซื้อขาย</p>
         <Link href="/login" className="mt-6 inline-block bg-ink px-6 py-3 text-ivory">
           เข้าสู่ระบบ
@@ -78,7 +78,7 @@ export default async function TransactionsPage({
   const rows = (data ?? []) as unknown as TransactionRow[];
 
   return (
-    <section className="mx-auto max-w-3xl px-4 py-12">
+    <section className="mx-auto w-full max-w-3xl px-3 py-8 sm:px-4 sm:py-12">
       <h1 className="font-display text-4xl">ประวัติการซื้อขาย</h1>
       <p className="mt-3 text-sm leading-7 text-muted">
         รายการจะเสร็จสมบูรณ์เมื่อผู้ซื้อและผู้ขายยืนยันคนละฝั่ง LUXE MARKET ไม่รับฝากเงิน
@@ -100,10 +100,10 @@ export default async function TransactionsPage({
           const isParticipant = isBuyer || isSeller;
 
           return (
-            <article key={row.id} className="py-5">
+            <article key={row.id} className="min-w-0 py-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="font-display text-xl">
+                  <p className="break-words font-display text-lg sm:text-xl">
                     {row.product?.brand ?? "สินค้า"} · {row.product?.title ?? row.product_id}
                   </p>
                   <p className="mt-1 text-xs text-muted">
