@@ -8,7 +8,7 @@ import { createAuthClient } from "@/lib/auth";
 export async function getAdminContext() {
   const supabase = await createAuthClient();
   if (!supabase) {
-    return { supabase: null, userId: null, isAdmin: false, displayName: null as string | null };
+    return { supabase: null, userId: null, isAdmin: false, isSeller: false, accountRole: null as string | null, displayName: null as string | null };
   }
 
   const { data: auth, error: authError } = await supabase.auth.getClaims();
@@ -17,7 +17,7 @@ export async function getAdminContext() {
     : null;
 
   if (!userId) {
-    return { supabase, userId: null, isAdmin: false, displayName: null as string | null };
+    return { supabase, userId: null, isAdmin: false, isSeller: false, accountRole: null as string | null, displayName: null as string | null };
   }
 
   const { data: profile, error: profileError } = await supabase
@@ -27,13 +27,15 @@ export async function getAdminContext() {
     .maybeSingle();
 
   if (profileError) {
-    return { supabase, userId, isAdmin: false, displayName: null as string | null };
+    return { supabase, userId, isAdmin: false, isSeller: false, accountRole: null as string | null, displayName: null as string | null };
   }
 
   return {
     supabase,
     userId,
     isAdmin: profile?.account_role === "admin",
+    isSeller: profile?.account_role === "seller",
+    accountRole: profile?.account_role ?? null,
     displayName: profile?.display_name ?? null,
   };
 }

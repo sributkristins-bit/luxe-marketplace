@@ -1,7 +1,6 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createAuthClient } from "@/lib/auth";
-import { markAllNotificationsRead, markNotificationRead } from "./actions";
+import { markAllNotificationsRead, markNotificationRead, openNotification } from "./actions";
 import { AutoRefresh } from "@/components/AutoRefresh";
 
 type NotificationRow = {
@@ -30,6 +29,7 @@ export default async function NotificationsPage({ searchParams }: { searchParams
 
   return (
     <section className="mx-auto w-full max-w-3xl px-3 py-8 sm:px-6 sm:py-12">
+      <AutoRefresh intervalMs={30000} />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div><p className="text-[10px] font-black tracking-[0.25em] text-[#71851f]">LUXE MARKET / UPDATES</p><h1 className="mt-2 font-display text-4xl sm:text-5xl">Notifications</h1><p className="mt-2 text-sm text-muted">{unread} รายการที่ยังไม่ได้อ่าน</p></div>
         {unread > 0 && <form action={markAllNotificationsRead}><button className="min-h-11 border border-black px-4 py-2 text-xs font-bold">MARK ALL READ</button></form>}
@@ -37,7 +37,6 @@ export default async function NotificationsPage({ searchParams }: { searchParams
       {message === "failed" && <p role="status" className="mt-4 border border-line p-3 text-sm">อัปเดตการแจ้งเตือนไม่สำเร็จ กรุณาลองใหม่</p>}
       <div className="mt-8 divide-y divide-line border-y border-line">
         {rows.map((row) => {
-          const href = row.href.startsWith("/") && !row.href.startsWith("//") ? row.href : "/";
           return (
             <article key={row.id} className={`flex gap-3 py-5 sm:gap-4 ${row.is_read ? "opacity-65" : "bg-[#f5f6eb] px-3"}`}>
               <span className={`mt-1 h-2.5 w-2.5 shrink-0 rounded-full ${row.is_read ? "bg-stone-300" : "bg-[#9bbd22]"}`} aria-hidden="true"/>
@@ -47,7 +46,10 @@ export default async function NotificationsPage({ searchParams }: { searchParams
                 {row.body && <p className="mt-1 break-words text-sm text-muted">{row.body}</p>}
                 <p className="mt-2 text-[10px] text-muted">{new Date(row.created_at).toLocaleString("th-TH",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Bangkok"})}</p>
                 <div className="mt-3 flex flex-wrap gap-4 text-xs">
-                  <Link href={href} className="underline underline-offset-4">เปิดรายการ ↗</Link>
+                  <form action={openNotification}>
+                    <input type="hidden" name="id" value={row.id} />
+                    <button className="underline underline-offset-4">เปิดรายการ ↗</button>
+                  </form>
                   {!row.is_read && <form action={markNotificationRead}><input type="hidden" name="id" value={row.id}/><button className="underline underline-offset-4">ทำเครื่องหมายว่าอ่านแล้ว</button></form>}
                 </div>
               </div>
