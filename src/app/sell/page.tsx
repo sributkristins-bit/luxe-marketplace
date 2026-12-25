@@ -2,6 +2,8 @@ import Link from "next/link";
 import { createListing } from "./actions";
 import { BrandSelect } from "@/components/BrandSelect";
 import { ImageInput } from "@/components/ImageInput";
+import { ConditionGuide } from "@/components/ConditionGuide";
+import { SellerDashboardLink } from "@/components/SellerDashboardLink";
 import { createAuthClient } from "@/lib/auth";
 import { availabilityLabel, conditionLabel, formatThb } from "@/lib/format";
 import { getCategories } from "@/lib/repository";
@@ -10,6 +12,7 @@ const messages: Record<string, string> = {
   submitted: "ลงสินค้าเรียบร้อยแล้ว สินค้าพร้อมแสดงบนเว็บไซต์",
   invalid: "ข้อมูลไม่ครบหรือไม่ถูกต้อง ตรวจอีกครั้ง",
   image: "รูปต้องเป็น JPG, PNG หรือ WEBP และไม่เกิน 5 MB",
+  image_limit: "ภาพรายละเอียดรวมได้ไม่เกิน 4 ภาพต่อสินค้า",
   upload: "อัปโหลดรูปไม่สำเร็จ",
   limit: "คุณมีสินค้ารออนุมัติครบ 10 ชิ้นแล้ว",
   failed: "บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง",
@@ -125,8 +128,17 @@ export default async function SellPage({
           </select>
         </label>
         <label className="sm:col-span-2">
-          รูปสินค้า (JPG, PNG, WEBP ไม่เกิน 5 MB)
+          รายละเอียดสภาพและตำหนิ (ไม่บังคับ)
+          <textarea name="conditionNotes" rows={4} maxLength={1000} className={field} placeholder="ระบุร่องรอยการใช้งาน ตำหนิ การซ่อมแซม หรืออุปกรณ์ที่ได้รับ" />
+        </label>
+        <div className="sm:col-span-2"><ConditionGuide /></div>
+        <label className="sm:col-span-2">
+          รูปสินค้าหลัก (JPG, PNG, WEBP ไม่เกิน 5 MB)
           <ImageInput className={field} />
+        </label>
+        <label className="sm:col-span-2">
+          รูปเพิ่มเติม / รูปตำหนิ (ไม่บังคับ สูงสุด 4 ภาพ ภาพละไม่เกิน 5 MB)
+          <input type="file" name="detailImages" accept="image/jpeg,image/png,image/webp" multiple className={field} />
         </label>
         <p className="text-xs text-muted sm:col-span-2">
           ใช้รูปที่คุณถ่ายเอง อย่าให้เห็นบัตรประชาชน ที่อยู่ หรือข้อมูลส่วนตัว
@@ -138,9 +150,9 @@ export default async function SellPage({
 
       <div className="mt-10 flex flex-wrap items-center justify-between gap-3">
         <h2 className="font-display text-2xl sm:text-3xl">สินค้าของฉัน ({items.length})</h2>
-        <Link href="/sell/store" className="border border-ink px-4 py-3 text-sm">
+        <div className="flex flex-wrap gap-2"><SellerDashboardLink /><Link href="/sell/store" className="border border-ink px-4 py-3 text-sm">
           จัดการหน้าร้านค้า
-        </Link>
+        </Link></div>
       </div>
 
       <ul className="mt-4 divide-y divide-line border-y border-line text-sm">
