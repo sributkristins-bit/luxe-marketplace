@@ -17,9 +17,9 @@ const tabs: { id: Tab; label: string }[] = [
   { id: "overview", label: "ภาพรวม" },
   { id: "products", label: "สินค้า" },
   { id: "members", label: "สมาชิก" },
-  { id: "transactions", label: "ซื้อขาย" },
-  { id: "reports", label: "รายงาน" },
-  { id: "activity", label: "ประวัติการทำงาน" },
+  { id: "transactions", label: "รายการซื้อขาย" },
+  { id: "reports", label: "รายงานปัญหา" },
+  { id: "activity", label: "บันทึกกิจกรรม" },
 ];
 
 const messages: Record<string, string> = {
@@ -89,19 +89,24 @@ function Metric({ label, value, note }: { label: string; value: string | number;
   );
 }
 
-function AdminTabs({ active }: { active: Tab }) {
+function AdminTabs({ active, counts }: { active: Tab; counts: Partial<Record<Tab, number>> }) {
   return (
-    <nav aria-label="เมนูแอดมิน" className="mt-7 flex gap-2 overflow-x-auto border-b border-line pb-3">
+    <nav aria-label="เมนูแอดมิน" className="mt-7 flex gap-2 overflow-x-auto border-y border-line bg-white/70 py-2">
       {tabs.map((tab) => (
         <Link
           key={tab.id}
           href={`/admin?tab=${tab.id}`}
           aria-current={active === tab.id ? "page" : undefined}
           className={active === tab.id
-            ? "shrink-0 bg-ink px-4 py-3 text-xs text-ivory"
-            : "shrink-0 border border-line bg-white px-4 py-3 text-xs hover:bg-offwhite"}
+            ? "flex shrink-0 items-center gap-2 bg-ink px-4 py-3 text-xs text-ivory"
+            : "flex shrink-0 items-center gap-2 px-4 py-3 text-xs text-muted transition hover:bg-offwhite hover:text-ink"}
         >
           {tab.label}
+          {typeof counts[tab.id] === "number" && counts[tab.id]! > 0 && (
+            <span className={active === tab.id ? "min-w-5 rounded-full bg-white/15 px-1.5 py-0.5 text-center text-[10px]" : "min-w-5 rounded-full bg-offwhite px-1.5 py-0.5 text-center text-[10px] text-ink"}>
+              {counts[tab.id]! > 99 ? "99+" : counts[tab.id]}
+            </span>
+          )}
         </Link>
       ))}
     </nav>
@@ -132,17 +137,21 @@ export default async function AdminDashboardPage({
     );
   }
 
-  const [analyticsResult, pendingResult, reportResult, reviewResult] = await Promise.all([
+  const [analyticsResult, pendingResult, reportResult, reviewResult, memberResult, productResult] = await Promise.all([
     supabase.rpc("get_marketplace_analytics"),
     supabase.from("products").select("id", { count: "exact", head: true }).eq("status", "pending"),
     supabase.from("product_reports").select("id", { count: "exact", head: true }).in("status", ["open", "in_review"]),
     supabase.from("verified_transactions").select("id", { count: "exact", head: true }).eq("admin_review_status", "under_review"),
+    supabase.from("user_profiles").select("user_id", { count: "exact", head: true }),
+    supabase.from("products").select("id", { count: "exact", head: true }),
   ]);
 
   const analytics = Array.isArray(analyticsResult.data) ? analyticsResult.data[0] : null;
   const pendingCount = pendingResult.count ?? 0;
   const reportCount = reportResult.count ?? 0;
   const reviewCount = reviewResult.count ?? 0;
+  const memberCount = memberResult.count ?? 0;
+  const productCount = productResult.count ?? 0;
   let content: ReactNode = null;
 
   if (tab === "overview") {
@@ -155,9 +164,11 @@ export default async function AdminDashboardPage({
           </div>
           <Link href="/admin/analytics" className="text-xs underline underline-offset-4">ดู Analytics เพิ่มเติม ↗</Link>
         </div>
-        <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <Metric label="เข้าชมเว็บไซต์" value={Number(analytics?.site_visits ?? 0).toLocaleString("th-TH")} note="จำนวนเซสชันที่บันทึกได้" />
-          <Metric label="เปิดดูสินค้า" value={Number(analytics?.product_views ?? 0).toLocaleString("th-TH")} note="จำนวนเซสชันหน้าสินค้า" />
+        <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-3">
+          <Metric label="เข้าชมเว็บไซต์" value={analyticsResult.error ? "—" : Number(analytics?.site_visits ?? 0).toLocaleString("th-TH")} note="จำนวนเซสชันที่บันทึกได้" />
+          <Metric label="เปิดดูสินค้า" value={analyticsResult.error ? "—" : Number(analytics?.product_views ?? 0).toLocaleString("th-TH")} note="จำนวนเซสชันหน้าสินค้า" />
+          <Metric label="สมาชิกทั้งหมด" value={memberCount.toLocaleString("th-TH")} note="บัญชีที่มีโปรไฟล์ในระบบ" />
+          <Metric label="ประกาศสินค้าทั้งหมด" value={productCount.toLocaleString("th-TH")} note="รวมทุกสถานะประกาศ" />
           <Metric label="ประกาศรอตรวจ" value={pendingCount.toLocaleString("th-TH")} note="รายการที่ยังไม่เผยแพร่" />
           <Metric label="รายงานที่ต้องจัดการ" value={reportCount.toLocaleString("th-TH")} note="รายการใหม่และกำลังตรวจสอบ" />
         </div>
@@ -449,16 +460,16 @@ export default async function AdminDashboardPage({
   }
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-10 sm:py-14">
+    <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-6">
         <div>
           <p className="text-[10px] tracking-[0.28em] text-muted">LUXE MARKET / ADMIN WORKSPACE</p>
-          <h1 className="mt-3 font-display text-4xl sm:text-5xl">แผงควบคุมผู้ดูแล</h1>
-          <p className="mt-2 text-sm text-muted">{displayName ? "สวัสดี " + displayName : "ยินดีต้อนรับ"} · จัดการงานหลังบ้านจากเว็บไซต์ได้ที่นี่</p>
+          <h1 className="mt-3 font-display text-4xl sm:text-5xl">ศูนย์จัดการ LUXE MARKET</h1>
+          <p className="mt-2 text-sm text-muted">{displayName ? "สวัสดี " + displayName : "ยินดีต้อนรับ"} · รวมงานสำคัญไว้ในที่เดียว เลือกเมนูเพื่อจัดการได้ทันที</p>
         </div>
         <Link href="/" className="border border-line px-4 py-3 text-xs transition hover:bg-white">กลับไปหน้าเว็บไซต์ ↗</Link>
       </div>
-      <AdminTabs active={tab} />
+      <AdminTabs active={tab} counts={{ products: pendingCount, members: memberCount, transactions: reviewCount, reports: reportCount }} />
       {params.message && messages[params.message] && (
         <p role="status" className="mt-5 border border-line bg-white p-4 text-sm">{messages[params.message]}</p>
       )}
