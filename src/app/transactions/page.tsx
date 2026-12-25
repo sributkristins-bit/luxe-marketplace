@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { createAuthClient } from "@/lib/auth";
-import { cancelTransaction, confirmTransaction } from "./actions";
+import { cancelTransaction, confirmTransaction, submitSellerReview } from "./actions";
 
 type TransactionRow = {
   id: string;
@@ -32,6 +32,8 @@ const messages: Record<string, string> = {
   expired: "รายการหมดอายุแล้ว และคืนสถานะสินค้าให้พร้อมขาย",
   cancelled: "ยกเลิกรายการแล้ว และคืนสถานะสินค้าให้พร้อมขาย",
   failed: "ดำเนินการไม่สำเร็จ รายการอาจเปลี่ยนสถานะแล้ว กรุณาโหลดหน้าใหม่",
+  review_added: "ขอบคุณสำหรับรีวิว รีวิวของคุณถูกบันทึกแล้ว",
+  review_failed: "ส่งรีวิวไม่สำเร็จ รายการนี้อาจมีรีวิวแล้ว หรือยังไม่ใช่รายการที่ยืนยันครบ",
 };
 
 function formatDate(value: string) {
@@ -76,6 +78,11 @@ export default async function TransactionsPage({
   }
 
   const rows = (data ?? []) as unknown as TransactionRow[];
+  const reviewedResult = rows.length
+    ? await supabase.from("seller_reviews").select("transaction_id").in("transaction_id", rows.map((row) => row.id))
+    : { data: [], error: null };
+  if (reviewedResult.error) throw new Error("ตรวจสอบรีวิวเดิมไม่สำเร็จ");
+  const reviewedTransactions = new Set((reviewedResult.data ?? []).map((review) => review.transaction_id));
 
   return (
     <section className="mx-auto w-full max-w-3xl px-3 py-8 sm:px-4 sm:py-12">
@@ -148,9 +155,31 @@ export default async function TransactionsPage({
               )}
 
               {row.status === "verified" && row.cancelled_at === null && (
-                <p className="mt-3 text-xs text-muted">
-                  ยืนยันร่วมกันเมื่อมีการบันทึกครบทั้งสองฝ่าย ไม่ได้หมายถึงระบบตรวจสอบยอดชำระเงินจริง
-                </p>
+                <>
+                  <p className="mt-3 text-xs text-muted">
+                    ยืนยันร่วมกันเมื่อมีการบันทึกครบทั้งสองฝ่าย ไม่ได้หมายถึงระบบตรวจสอบยอดชำระเงินจริง
+                  </p>
+                  {isBuyer && !reviewedTransactions.has(row.id) && (
+                    <form action={submitSellerReview} className="mt-4 grid gap-3 border border-line bg-offwhite p-4">
+                      <p className="text-sm font-bold">แบ่งปันประสบการณ์กับร้านนี้</p>
+                      <label className="text-xs text-muted">คะแนน
+                        <select name="rating" required defaultValue="5" className="mt-1 w-full border border-line bg-white px-3 py-3 text-base text-ink">
+                          <option value="5">★★★★★ — ดีมาก</option>
+                          <option value="4">★★★★☆ — ดี</option>
+                          <option value="3">★★★☆☆ — ปานกลาง</option>
+                          <option value="2">★★☆☆☆ — ควรปรับปรุง</option>
+                          <option value="1">★☆☆☆☆ — ไม่ประทับใจ</option>
+                        </select>
+                      </label>
+                      <label className="text-xs text-muted">ความคิดเห็น (ไม่บังคับ)
+                        <textarea name="comment" rows={3} maxLength={500} className="mt-1 w-full border border-line bg-white p-3 text-base text-ink" placeholder="เล่าประสบการณ์ซื้อขายของคุณ" />
+                      </label>
+                      <input type="hidden" name="transactionId" value={row.id} />
+                      <button className="min-h-11 justify-self-start bg-ink px-5 py-3 text-xs text-ivory">ส่งรีวิว</button>
+                    </form>
+                  )}
+                  {isBuyer && reviewedTransactions.has(row.id) && <p className="mt-3 text-xs text-muted">คุณรีวิวรายการนี้แล้ว ขอบคุณครับ</p>}
+                </>
               )}
             </article>
           );
