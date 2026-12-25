@@ -17,131 +17,93 @@ export default async function HomePage() {
 
   return (
     <>
-      <section className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-8 md:grid-cols-[1.05fr_0.95fr] md:gap-12 md:py-14">
-        <div className="banner relative isolate flex min-h-[390px] flex-col justify-between overflow-hidden p-7 text-ivory md:min-h-[510px] md:p-12">
-          <div aria-hidden="true" className="pointer-events-none absolute -right-20 top-20 -z-10 h-72 w-72 rounded-full border border-ivory/15 md:h-96 md:w-96" />
-          <div aria-hidden="true" className="pointer-events-none absolute -right-8 top-36 -z-10 h-52 w-52 rounded-full border border-ivory/10 md:h-72 md:w-72" />
-          <div className="flex items-center justify-between text-[10px] tracking-[0.28em] text-ivory/70">
-            <span className="flex items-center gap-2"><span className="flex h-7 w-7 items-center justify-center rounded-full border border-ivory/35 font-display text-sm tracking-normal">L.</span> LUXE MARKET</span>
-            <span>THAILAND · EST. 2026</span>
-          </div>
-          <div className="relative max-w-xl py-12">
-            <p className="inline-flex items-center gap-2 border border-ivory/25 px-3 py-2 text-[9px] tracking-[0.25em] text-ivory/75"><span className="h-1.5 w-1.5 rounded-full bg-[#c6a875]" /> THE PRE-LOVED EDIT / 001</p>
-            <h1 className="mt-6 font-display text-5xl leading-[1.02] tracking-tight md:text-7xl">คุณค่าที่ดี<br /><span className="text-[#d2b98e] italic">ควรได้ไปต่อ</span></h1>
-            <p className="mt-6 max-w-md text-sm leading-8 text-ivory/75 md:text-base">ค้นพบชิ้นโปรดที่มีเรื่องราว และส่งต่อแฟชั่นชิ้นพิเศษให้ได้ไปต่ออีกครั้ง</p>
-            <div className="mt-8 flex flex-wrap gap-3 text-sm">
-              <Link href="/products" className="group inline-flex items-center gap-3 bg-ivory px-6 py-3 text-ink transition hover:bg-[#d2b98e]">เลือกชมสินค้า <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">↗</span></Link>
-              <Link href="/sell" className="inline-flex items-center gap-3 border border-ivory/40 px-6 py-3 text-ivory transition hover:border-ivory hover:bg-ivory/10">ส่งต่อไอเท็มของคุณ <span aria-hidden="true">↗</span></Link>
+      <section className="relative overflow-hidden bg-[#171717] text-white">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-28 -top-24 h-[34rem] w-[34rem] rounded-full border border-white/10" />
+        <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-8 h-[27rem] w-[27rem] rounded-full border border-white/10" />
+        <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-10 sm:px-6 md:grid-cols-[1.05fr_.95fr] md:gap-10 md:py-16 lg:px-8">
+          <div className="relative z-10">
+            <div className="inline-flex items-center gap-2 bg-[#d6ff3f] px-3 py-2 text-[10px] font-bold tracking-[0.18em] text-black"><span className="h-2 w-2 rounded-full bg-black" /> SECOND-HAND. FIRST-CHOICE.</div>
+            <p className="mt-8 text-xs font-semibold tracking-[0.3em] text-white/55">YOUR NEXT ICONIC FIND STARTS HERE</p>
+            <h1 className="mt-4 max-w-2xl text-[3.6rem] font-black leading-[.88] tracking-[-0.075em] sm:text-7xl lg:text-[6.7rem]">GOOD<br />TASTE.<br /><span className="text-[#d6ff3f]">NEW</span> STORY.</h1>
+            <p className="mt-7 max-w-md text-sm leading-7 text-white/65 sm:text-base">ของดีไม่จำเป็นต้องใหม่แกะกล่อง ค้นหาไอเท็มที่ใช่ แล้วทำให้เรื่องราวของมันไปต่อในแบบคุณ</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/products" className="group inline-flex items-center gap-5 bg-[#d6ff3f] px-6 py-4 text-sm font-bold text-black transition hover:bg-white">SHOP THE DROP <span className="text-lg transition-transform group-hover:translate-x-1">↗</span></Link>
+              <Link href="/sell" className="inline-flex items-center gap-3 border border-white/35 px-6 py-4 text-sm font-semibold text-white transition hover:border-[#d6ff3f] hover:text-[#d6ff3f]">SELL YOUR PIECE ↗</Link>
+            </div>
+            <div className="mt-12 flex flex-wrap gap-x-8 gap-y-2 border-t border-white/15 pt-5 text-[10px] font-semibold tracking-[0.2em] text-white/45">
+              <span>PRE-LOVED, RE-LOVED</span><span>STYLE HAS NO EXPIRY DATE</span>
+              {typeof visits.data === "number" && <span>{visits.data.toLocaleString("th-TH")} VISITS</span>}
             </div>
           </div>
-          <div className="flex items-end justify-between border-t border-ivory/20 pt-4 text-[9px] tracking-[0.2em] text-ivory/55">
-            <span>BUY LESS, CHOOSE WELL</span>
-            <span className="hidden sm:inline">A NEW LIFE FOR ICONIC PIECES</span>
-            {typeof visits.data === "number" && <span>{visits.data.toLocaleString("th-TH")} VISITS</span>}
-          </div>
-        </div>
-
-        <div className="min-w-0">
-          <div className="mb-4 flex items-center justify-between">
-            <p className="text-[10px] tracking-[0.24em] text-muted">THE LATEST FIND</p>
-            <span className="text-[10px] tracking-[0.18em] text-muted">01 / CURATED</span>
-          </div>
-          {featured ? (
-            <Link href={`/products/${featured.id}`} className="group block">
-              <div className="zoom relative aspect-[4/5] bg-offwhite p-8 md:p-12">
-                {featured.imageUrl ? <img src={featured.imageUrl} alt={featured.title} className="h-full w-full object-contain transition duration-700 group-hover:scale-[1.03]" /> : <ProductArt category={featured.category} label={featured.title} />}
-                <span className="absolute bottom-4 left-4 bg-ivory/90 px-3 py-2 text-[10px] tracking-[0.16em]">JUST LISTED</span>
-              </div>
-              <div className="mt-4 flex items-start justify-between gap-4">
-                <div><p className="font-display text-2xl">{featured.brand}</p><p className="mt-1 text-sm text-muted">{featured.title}</p></div>
-                <span className="pt-1 text-sm">{featured.priceThb.toLocaleString("th-TH")} ฿</span>
-              </div>
-            </Link>
-          ) : (
-            <div className="flex aspect-[4/5] items-center justify-center bg-offwhite p-12 text-charcoal"><ProductArt category="bags" label="ภาพประกอบสินค้าแฟชั่น" /></div>
-          )}
-        </div>
-      </section>
-
-      <section className="border-y border-line bg-white/35">
-        <div className="mx-auto max-w-6xl px-4 py-5">
-          <form action="/products" method="get" className="flex flex-col gap-3 sm:flex-row">
-            <label htmlFor="home-search" className="sr-only">ค้นหาสินค้า แบรนด์ หรือผู้ขาย</label>
-            <input id="home-search" type="search" name="q" placeholder="ค้นหาแบรนด์ รุ่น หรือชื่อสินค้า..." className="min-w-0 flex-1 border border-line bg-ivory px-4 py-3 text-sm outline-none focus:border-ink" />
-            <button type="submit" className="bg-ink px-8 py-3 text-sm text-ivory transition hover:bg-charcoal">ค้นหา <span aria-hidden="true">↗</span></button>
-          </form>
-          <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-muted">
-            <span className="mr-1 tracking-wide">POPULAR BRANDS</span>
-            {brandGroups.slice(0, 1).flatMap((group) => group.brands.slice(0, 4)).map((brand) => <Link key={brand} href={`/products?brand=${encodeURIComponent(brand)}`} className="border border-line px-3 py-1.5 transition hover:border-ink hover:bg-white">{brand}</Link>)}
+          <div className="relative mx-auto w-full max-w-xl">
+            <div className="absolute -right-2 -top-4 z-10 rotate-6 bg-[#d6ff3f] px-4 py-3 text-xs font-black tracking-widest text-black sm:-right-4 sm:top-2">THE GOOD STUFF ↘</div>
+            {featured ? (
+              <Link href={`/products/${featured.id}`} className="group block">
+                <div className="relative aspect-[4/5] overflow-hidden bg-[#292929] p-7 sm:p-10">
+                  {featured.imageUrl ? <img src={featured.imageUrl} alt={featured.title} className="h-full w-full object-contain transition duration-500 group-hover:scale-105" /> : <ProductArt category={featured.category} label={featured.title} />}
+                  <span className="absolute bottom-4 left-4 bg-white px-3 py-2 text-[10px] font-bold tracking-widest text-black">JUST DROPPED / 001</span>
+                </div>
+                <div className="mt-4 flex items-start justify-between gap-4">
+                  <div><p className="text-xs font-bold tracking-[0.2em] text-[#d6ff3f]">{featured.brand}</p><p className="mt-1 text-sm text-white/70">{featured.title}</p></div>
+                  <span className="text-sm font-bold">{featured.priceThb.toLocaleString("th-TH")} ฿</span>
+                </div>
+              </Link>
+            ) : (
+              <div className="flex aspect-[4/5] items-center justify-center bg-[#292929] p-12"><ProductArt category="bags" label="ภาพประกอบสินค้าแฟชั่น" /></div>
+            )}
+            <span aria-hidden="true" className="absolute -bottom-8 -left-5 hidden rotate-[-90deg] text-[10px] font-bold tracking-[0.35em] text-white/35 md:block">LUXE MARKET / THAILAND</span>
           </div>
         </div>
       </section>
 
-      <section aria-labelledby="categories" className="mx-auto max-w-6xl px-4 py-14 md:py-20">
-        <div className="flex items-end justify-between gap-4">
-          <div><p className="text-[10px] tracking-[0.24em] text-muted">DISCOVER YOUR NEXT PIECE</p><h2 id="categories" className="mt-2 font-display text-3xl md:text-4xl">เลือกชมตามหมวดหมู่</h2></div>
-          <Link href="/products" className="text-xs underline underline-offset-8">สินค้าทั้งหมด ↗</Link>
-        </div>
-        <div className="mt-8 grid grid-cols-2 gap-px bg-line sm:grid-cols-3 lg:grid-cols-5">
-          {categories.map((category, index) => (
-            <Link key={category.slug} href={`/category/${category.slug}`} className="group relative flex min-h-36 flex-col justify-between bg-ivory p-5 transition duration-300 hover:bg-[#e9e3d8] md:min-h-44 md:p-6">
-              <div className="flex items-center justify-between"><span className="text-[10px] tracking-[0.2em] text-muted">0{index + 1}</span><span aria-hidden="true" className="text-muted transition-transform group-hover:-translate-y-1 group-hover:translate-x-1">↗</span></div>
-              <span><span className="block font-display text-2xl transition-transform group-hover:translate-x-1 md:text-3xl">{category.nameEn}</span><span className="mt-1 block text-xs text-muted">{category.nameTh}</span></span>
-            </Link>
-          ))}
-        </div>
-      </section>
+      <div className="overflow-hidden border-b-4 border-black bg-[#d6ff3f] py-3 text-black">
+        <div className="flex min-w-max items-center gap-8 px-4 text-xs font-black tracking-[0.2em] sm:gap-12 sm:text-sm"><span>PRE-LOVED IS THE NEW LUXE ✳</span><span>FIND YOUR FOREVER PIECE ↗</span><span>GOOD STYLE. BETTER STORIES ✳</span><span>PRE-LOVED IS THE NEW LUXE ✳</span></div>
+      </div>
 
-      <section aria-labelledby="new-arrivals" className="border-y border-line bg-white/30">
-        <div className="mx-auto max-w-6xl px-4 py-14 md:py-20">
-          <div className="flex items-end justify-between gap-4">
-            <div><p className="text-[10px] tracking-[0.24em] text-muted">FRESHLY LISTED</p><h2 id="new-arrivals" className="mt-2 font-display text-3xl md:text-4xl">ชิ้นใหม่ที่น่าค้นหา</h2></div>
-            <Link href="/products" className="text-xs underline underline-offset-8">ดูทั้งหมด ↗</Link>
+      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-16 lg:px-8">
+        <div className="grid gap-5 md:grid-cols-[.8fr_1.2fr] md:items-end">
+          <div><p className="text-[10px] font-bold tracking-[0.25em] text-muted">FIND YOUR NEXT OBSESSION</p><h2 className="mt-3 text-4xl font-black leading-[.95] tracking-[-0.06em] sm:text-5xl">THE<br /><span className="text-[#8aa51e]">EDIT.</span></h2></div>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <form action="/products" method="get" className="flex min-w-0 flex-1">
+              <label htmlFor="home-search" className="sr-only">ค้นหาสินค้า แบรนด์ หรือผู้ขาย</label>
+              <input id="home-search" type="search" name="q" placeholder="Search your next find..." className="min-w-0 flex-1 border-2 border-black bg-white px-4 py-4 text-sm outline-none placeholder:text-muted focus:border-[#8aa51e]" />
+              <button type="submit" className="bg-black px-5 py-4 text-sm font-bold text-white transition hover:bg-[#d6ff3f] hover:text-black">SEARCH ↗</button>
+            </form>
           </div>
-          {latest.length ? (
-            <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4">
-              {latest.map((product) => <ProductCard key={product.id} product={product} />)}
-            </div>
-          ) : (
-            <p className="mt-8 border-y border-line py-14 text-center text-sm text-muted">ยังไม่มีสินค้าที่ลงประกาศในขณะนี้ กลับมาเยี่ยมชมอีกครั้งเร็ว ๆ นี้</p>
-          )}
         </div>
+        <div className="mt-4 flex flex-wrap items-center gap-2 text-[11px]"><span className="mr-1 font-bold tracking-widest text-muted">TRENDING:</span>{brandGroups.slice(0, 1).flatMap((group) => group.brands.slice(0, 4)).map((brand) => <Link key={brand} href={`/products?brand=${encodeURIComponent(brand)}`} className="border border-black/20 px-3 py-2 font-semibold transition hover:border-black hover:bg-[#d6ff3f]">{brand}</Link>)}</div>
       </section>
 
-      <section aria-labelledby="brand-directory" className="mx-auto max-w-6xl px-4 py-14 md:py-20">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div><p className="text-[10px] tracking-[0.24em] text-muted">THE BRAND DIRECTORY</p><h2 id="brand-directory" className="mt-2 font-display text-3xl md:text-4xl">สำรวจโลกของแบรนด์</h2><p className="mt-2 text-sm text-muted">จากเมซงระดับตำนาน สู่ดีไซเนอร์ร่วมสมัยและแบรนด์ไทย</p></div>
-          <Link href="/brands" className="border border-ink px-5 py-3 text-xs transition hover:bg-offwhite">ทุกแบรนด์ ↗</Link>
-        </div>
-        <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {brandGroups.slice(0, 6).map((group) => (
-            <div key={group.label} className="border border-line p-5">
-              <h3 className="font-display text-xl">{group.label}</h3>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {group.brands.slice(0, 4).map((brand) => <Link key={brand} href={`/products?brand=${encodeURIComponent(brand)}`} className="border border-line px-3 py-2 text-xs transition hover:border-ink hover:bg-white">{brand}</Link>)}
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section aria-labelledby="market-values" className="bg-ink text-ivory">
-        <div className="mx-auto max-w-6xl px-4 py-14 md:py-20">
-          <p className="text-[10px] tracking-[0.24em] text-ivory/55">A MORE THOUGHTFUL MARKETPLACE</p>
-          <h2 id="market-values" className="mt-3 max-w-2xl font-display text-3xl leading-tight md:text-5xl">ซื้อขายอย่างเข้าใจ<br />เริ่มต้นจากข้อมูลที่ชัดเจน</h2>
-          <div className="mt-10 grid gap-8 md:grid-cols-3">
-            {[
-              ["01", "รายละเอียดสินค้า", "พื้นที่สำหรับแสดงข้อมูลแบรนด์ รุ่น ราคา และสภาพสินค้าอย่างตรงไปตรงมา"],
-              ["02", "ตัวตนผู้ขาย", "แสดงข้อมูลผู้ขายตามสถานะที่ระบบตรวจสอบและอนุญาตให้เปิดเผย"],
-              ["03", "การติดต่อซื้อขาย", "ใช้ช่องทางและขั้นตอนที่เว็บไซต์เปิดให้บริการจริง โดยไม่กล่าวอ้างการคุ้มครองที่ยังไม่มี"],
-            ].map(([number, title, description]) => (
-              <div key={number} className="border-t border-ivory/25 pt-5">
-                <span className="text-xs tracking-[0.2em] text-ivory/50">{number}</span>
-                <h3 className="mt-4 font-display text-2xl">{title}</h3>
-                <p className="mt-2 text-sm leading-7 text-ivory/65">{description}</p>
-              </div>
+      <section aria-labelledby="categories" className="bg-[#f0efe9]">
+        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 md:py-20 lg:px-8">
+          <div className="flex items-end justify-between gap-4"><div><p className="text-[10px] font-bold tracking-[0.25em] text-muted">PICK YOUR PLAYGROUND</p><h2 id="categories" className="mt-3 text-3xl font-black tracking-[-0.06em] sm:text-5xl">SHOP BY CATEGORY<span className="text-[#8aa51e]">.</span></h2></div><Link href="/products" className="text-xs font-bold underline decoration-2 underline-offset-4">ALL ITEMS ↗</Link></div>
+          <div className="mt-8 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+            {categories.map((category, index) => (
+              <Link key={category.slug} href={`/category/${category.slug}`} className={`group flex min-h-40 flex-col justify-between p-4 transition duration-300 hover:-translate-y-1 sm:min-h-52 sm:p-6 ${index % 3 === 1 ? "bg-[#d6ff3f] text-black" : "bg-[#202020] text-white hover:bg-black"}`}>
+                <div className="flex items-center justify-between"><span className="text-[10px] font-bold tracking-widest opacity-55">0{index + 1} / CATEGORY</span><span className="text-xl transition-transform group-hover:translate-x-1 group-hover:-translate-y-1">↗</span></div>
+                <div><span className="block text-2xl font-black leading-none tracking-[-0.06em] sm:text-3xl">{category.nameEn}</span><span className="mt-2 block text-xs opacity-65">{category.nameTh}</span></div>
+              </Link>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="new-arrivals" className="mx-auto max-w-7xl px-4 py-14 sm:px-6 md:py-20 lg:px-8">
+        <div className="flex items-end justify-between gap-4"><div><p className="text-[10px] font-bold tracking-[0.25em] text-muted">FRESH FINDS ONLY</p><h2 id="new-arrivals" className="mt-3 text-3xl font-black tracking-[-0.06em] sm:text-5xl">JUST DROPPED<span className="text-[#8aa51e]">.</span></h2></div><Link href="/products" className="text-xs font-bold underline decoration-2 underline-offset-4">VIEW ALL ↗</Link></div>
+        {latest.length ? <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4">{latest.map((product) => <ProductCard key={product.id} product={product} />)}</div> : <p className="mt-8 border-y border-line py-14 text-center text-sm text-muted">ยังไม่มีสินค้าที่ลงประกาศในขณะนี้ กลับมาเยี่ยมชมอีกครั้งเร็ว ๆ นี้</p>}
+      </section>
+
+      <section aria-labelledby="brand-directory" className="border-y-2 border-black bg-white">
+        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 md:py-16 lg:px-8">
+          <div className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-[10px] font-bold tracking-[0.25em] text-muted">KNOW THE LABELS</p><h2 id="brand-directory" className="mt-3 text-3xl font-black tracking-[-0.06em] sm:text-5xl">BRAND INDEX<span className="text-[#8aa51e]">.</span></h2><p className="mt-2 text-sm text-muted">เมซงระดับตำนาน ดีไซเนอร์ร่วมสมัย และแบรนด์ที่คุณหลงรัก</p></div><Link href="/brands" className="bg-black px-5 py-3 text-xs font-bold text-white transition hover:bg-[#d6ff3f] hover:text-black">EXPLORE ALL ↗</Link></div>
+          <div className="mt-8 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{brandGroups.slice(0, 6).map((group) => <div key={group.label} className="border border-black/15 p-5 transition hover:border-black hover:bg-[#f0efe9]"><h3 className="text-xl font-black tracking-tight">{group.label}</h3><div className="mt-4 flex flex-wrap gap-2">{group.brands.slice(0, 4).map((brand) => <Link key={brand} href={`/products?brand=${encodeURIComponent(brand)}`} className="border border-black/15 px-3 py-2 text-xs transition hover:border-black hover:bg-[#d6ff3f]">{brand}</Link>)}</div></div>)}</div>
+        </div>
+      </section>
+
+      <section aria-labelledby="market-values" className="bg-[#d6ff3f] text-black">
+        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 md:py-20 lg:px-8">
+          <p className="text-[10px] font-black tracking-[0.25em]">THE MARKET, YOUR RULES</p><h2 id="market-values" className="mt-4 max-w-3xl text-4xl font-black leading-[.95] tracking-[-0.07em] sm:text-6xl">GOOD FINDS.<br />CLEAR DETAILS.<br />BETTER CHOICES.</h2>
+          <div className="mt-10 grid gap-5 md:grid-cols-3">{[["01","KNOW THE PIECE","รายละเอียดแบรนด์ รุ่น ราคา และสภาพสินค้าอย่างตรงไปตรงมา"],["02","KNOW THE SELLER","แสดงข้อมูลผู้ขายตามสถานะที่ระบบตรวจสอบและอนุญาตให้เปิดเผย"],["03","MAKE IT YOURS","เลือกดูสินค้าและติดต่อซื้อขายผ่านฟังก์ชันที่เว็บไซต์เปิดให้บริการจริง"]].map(([number,title,description])=><div key={number} className="border-t-2 border-black pt-4"><span className="text-xs font-bold">{number} /</span><h3 className="mt-4 text-xl font-black">{title}</h3><p className="mt-2 text-sm leading-7">{description}</p></div>)}</div>
         </div>
       </section>
     </>
