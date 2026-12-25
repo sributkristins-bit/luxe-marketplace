@@ -231,7 +231,7 @@ export default async function AdminDashboardPage({
           <div><h2 className="font-display text-2xl">จัดการประกาศสินค้า</h2><p className="mt-1 text-xs text-muted">แสดงสูงสุด 100 รายการล่าสุด</p></div>
           <div className="flex flex-wrap gap-2 text-xs">
             {(["pending", "active", "hidden", "sold"] as const).map((s) => (
-              <Link key={s} href={`/admin?tab=products&status=${s}`} className={statusFilter === s ? "bg-ink px-3 py-2 text-ivory" : "border border-line px-3 py-2"}>{statusLabels[s]}</Link>
+              <Link key={s} href={`/admin?tab=products&status=${s}${search ? `&q=${encodeURIComponent(search)}` : ""}`} className={statusFilter === s ? "bg-ink px-3 py-2 text-ivory" : "border border-line px-3 py-2"}>{statusLabels[s]}</Link>
             ))}
             <Link href="/admin?tab=products" className="px-3 py-2 underline">ทั้งหมด</Link>
           </div>
@@ -276,6 +276,25 @@ export default async function AdminDashboardPage({
                     {seller?.bio && <p className="mt-2 border-l-2 border-line pl-3 text-xs leading-6 text-muted">ข้อมูลร้านค้า: {seller.bio}</p>}
                   </div>
                 </div>
+                <details className="mt-4 border-t border-line pt-3">
+                  <summary className="cursor-pointer text-xs underline underline-offset-4">เปิดรายละเอียดสำหรับตรวจสอบ</summary>
+                  <div className="mt-3 grid gap-4 bg-offwhite p-4 sm:grid-cols-[180px_1fr]">
+                    <div className="flex min-h-36 items-center justify-center bg-white p-2">
+                      {imageUrl ? <a href={imageUrl} target="_blank" rel="noreferrer" aria-label="เปิดภาพสินค้าขนาดเต็ม"><img src={imageUrl} alt={row.title} className="max-h-56 w-full object-contain" /></a> : <span className="text-xs text-muted">ไม่มีภาพสินค้า</span>}
+                    </div>
+                    <div className="space-y-2 text-xs leading-6">
+                      <p><b>รหัสประกาศ:</b> <span className="break-all font-mono">{row.id}</span></p>
+                      <p><b>ชื่อสินค้า:</b> {row.brand} · {row.title}</p>
+                      <p><b>หมวดหมู่:</b> {category?.name_th ?? row.category_slug} · <b>ราคา:</b> {Number(row.price_thb).toLocaleString("th-TH")} บาท</p>
+                      <p><b>สภาพ:</b> {conditionLabels[row.condition] ?? row.condition} · <b>วันที่ลงขาย:</b> {dateLabel(row.listed_at)}</p>
+                      <p><b>ผู้ขาย:</b> {seller?.display_name ?? "ไม่ระบุ"} · <b>สถานะร้านค้า:</b> {seller?.is_verified ? "ยืนยันแล้ว" : "ยังไม่ยืนยัน"}</p>
+                      {seller?.province && <p><b>จังหวัด:</b> {seller.province}</p>}
+                      {seller?.store_slug && <p><b>หน้าร้าน:</b> {seller.store_slug}</p>}
+                      {seller?.bio && <p><b>ข้อมูลร้านค้า:</b> {seller.bio}</p>}
+                      {imageUrl && <a href={imageUrl} target="_blank" rel="noreferrer" className="inline-block underline underline-offset-4">เปิดภาพต้นฉบับ ↗</a>}
+                    </div>
+                  </div>
+                </details>
                 {row.status !== "sold" && (
                   <form action={updateProductStatus} className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-3">
                     <input type="hidden" name="id" value={row.id} />
