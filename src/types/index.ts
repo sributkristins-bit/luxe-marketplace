@@ -35,6 +35,8 @@ export interface Product {
   imageUrl: string | null;
   /** ไม่มีค่า = ยังว่าง */
   availability?: Availability;
+  conditionNotes?: string;
+  additionalImageUrls?: string[];
 }
 
 export interface ProductWithSeller extends Product {
