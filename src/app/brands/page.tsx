@@ -19,10 +19,10 @@ export default async function BrandsPage() {
     .sort((a, b) => a.name.localeCompare(b.name, "th"));
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10 md:py-16">
+    <main className="mx-auto w-full max-w-6xl px-3 py-8 sm:px-6 md:py-16">
       <div className="border-b border-line pb-8 md:pb-12">
         <p className="text-[10px] tracking-[0.28em] text-muted">THE LUXE MARKET DIRECTORY</p>
-        <h1 className="mt-3 font-display text-4xl md:text-6xl">เลือกชมแบรนด์</h1>
+        <h1 className="mt-3 font-display text-3xl sm:text-4xl md:text-6xl">เลือกชมแบรนด์</h1>
         <p className="mt-4 max-w-2xl text-sm leading-7 text-muted md:text-base">
           สำรวจแบรนด์ที่คัดสรร ตั้งแต่เมซงระดับตำนาน แบรนด์นิชและดีไซเนอร์อิสระ
           ไปจนถึงแบรนด์ไทย ค้นหาชื่อที่ต้องการแล้วเลือกชมสินค้าจากแบรนด์นั้นได้ทันที
