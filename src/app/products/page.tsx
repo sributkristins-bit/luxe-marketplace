@@ -4,11 +4,14 @@ import { filterProducts, parseFilters, sortOptions, type SearchParams } from "@/
 import { conditionLabel } from "@/lib/format";
 import { allBrands, brandGroups } from "@/lib/brands";
 import { getAllProducts, getCategories } from "@/lib/repository";
+import { saveSearch } from "@/app/saved-searches/actions";
 
 const field = "mt-1 w-full min-w-0 border border-line bg-ivory px-3 py-3 text-base text-ink";
 
 export default async function ProductsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
-  const filters = parseFilters(await searchParams);
+  const params = await searchParams;
+  const filters = parseFilters(params);
+  const message = Array.isArray(params.message) ? params.message[0] : params.message;
   const [all, categories] = await Promise.all([getAllProducts(), getCategories()]);
   const results = filterProducts(all, filters);
   const inventoryBrands = Array.from(new Set(all.map((product) => product.brand).filter(Boolean))).sort();
@@ -78,7 +81,23 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
         </div>
       </form>
 
-      <p role="status" className="mt-6 text-sm text-muted">พบ {results.length} รายการ</p>
+      {message === "search_invalid" && <p role="status" className="mt-4 border border-line p-3 text-sm">ช่วงราคาหรือเงื่อนไขการค้นหาไม่ถูกต้อง</p>}
+      {message === "search_failed" && <p role="status" className="mt-4 border border-line p-3 text-sm">บันทึกการค้นหาไม่สำเร็จ กรุณาลองใหม่</p>}
+      {message === "search_other_brand" && <p role="status" className="mt-4 border border-line p-3 text-sm">บันทึกตัวกรอง “แบรนด์อื่น ๆ” ไม่ได้ กรุณาเลือกแบรนด์ที่ต้องการโดยตรง</p>}
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <p role="status" className="text-sm text-muted">พบ {results.length} รายการ</p>
+        <Link href="/saved-searches" className="text-xs underline underline-offset-4">การค้นหาที่บันทึกไว้ ↗</Link>
+      </div>
+      <form action={saveSearch} className="mt-4 flex flex-wrap items-center gap-2 border border-line bg-white p-3">
+        <input type="hidden" name="q" value={filters.q} />
+        <input type="hidden" name="category" value={filters.category} />
+        <input type="hidden" name="brand" value={filters.brand} />
+        <input type="hidden" name="condition" value={filters.condition} />
+        <input type="hidden" name="min" value={filters.min} />
+        <input type="hidden" name="max" value={filters.max} />
+        <p className="mr-auto text-xs text-muted">เก็บตัวกรองนี้ไว้ และรับแจ้งเตือนเมื่อมีสินค้าใหม่ตรงกัน</p>
+        <button type="submit" className="min-h-10 bg-ink px-4 py-2 text-xs text-ivory">บันทึกการค้นหา ♡</button>
+      </form>
 
       {results.length === 0 ? (
         <p className="py-16 text-center">ไม่พบสินค้าตามเงื่อนไข ลองล้างตัวกรอง หรือตรวจว่าราคาต่ำสุดไม่เกินราคาสูงสุด</p>
