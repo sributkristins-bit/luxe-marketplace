@@ -15,11 +15,11 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
   const customBrands = inventoryBrands.filter((brand) => !allBrands.includes(brand));
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-12">
-      <h1 className="font-display text-4xl">สินค้าทั้งหมด</h1>
+    <section className="mx-auto w-full max-w-6xl px-3 py-8 sm:px-6 sm:py-12">
+      <h1 className="font-display text-3xl sm:text-4xl">สินค้าทั้งหมด</h1>
 
       {/* ฟอร์มแบบ GET: ตัวกรองอยู่ใน URL จึงแชร์ลิงก์ได้ */}
-      <form key={JSON.stringify(filters)} action="/products" className="mt-8 grid grid-cols-2 gap-4 border-y border-line py-6 text-xs text-muted md:grid-cols-4">
+      <form key={JSON.stringify(filters)} action="/products" className="mt-6 grid grid-cols-1 gap-3 border-y border-line py-5 text-xs text-muted sm:grid-cols-2 sm:gap-4 sm:py-6 md:grid-cols-4">
         <label className="col-span-2">
           ค้นหา
           <input type="search" name="q" defaultValue={filters.q} placeholder="ชื่อสินค้า แบรนด์ หรือผู้ขาย" className={field} />
