@@ -11,9 +11,9 @@ export default async function ResendConfirmationPage({
   const { message } = await searchParams;
 
   return (
-    <section className="mx-auto max-w-xl px-4 py-14 sm:py-20">
+    <section className="mx-auto w-full max-w-xl px-3 py-8 sm:px-4 sm:py-20">
       <p className="text-xs tracking-[0.25em] text-muted">LUXE MARKET / ACCOUNT</p>
-      <h1 className="mt-3 font-display text-4xl">ยืนยันอีเมลอีกครั้ง</h1>
+      <h1 className="mt-3 font-display text-3xl sm:text-4xl">ยืนยันอีเมลอีกครั้ง</h1>
       <p className="mt-4 text-sm leading-7 text-muted">
         กรอกอีเมลที่ใช้สมัคร ระบบจะส่งลิงก์ยืนยันบัญชีให้ใหม่ หากบัญชียังรอยืนยันอยู่
       </p>
@@ -50,7 +50,7 @@ export default async function ResendConfirmationPage({
       {message === "config" && <p role="alert" className="mt-5 text-sm">ระบบสมาชิกยังไม่ได้ตั้งค่า กรุณาติดต่อผู้ดูแล</p>}
 
       {message !== "rate_limited" && message !== "cooldown" && (
-        <form action={resendSignupConfirmation} className="mt-7 grid gap-4 border border-line bg-offwhite p-5 sm:p-7">
+        <form action={resendSignupConfirmation} className="mt-7 grid min-w-0 gap-4 border border-line bg-offwhite p-4 sm:p-7">
           <label className="text-sm">
             อีเมล
             <input name="email" type="email" required autoComplete="email" className={field} />
