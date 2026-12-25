@@ -329,9 +329,9 @@ revoke insert, update, delete on table public.verified_transactions from anon, a
 
 -- Expire stale holds and release their products. The product row is locked first,
 -- so this function is serialized with request/confirm/cancel operations.
--- Keep the maintenance routine in a non-exposed schema. Only its owner (the
--- migration/cron owner) can execute it directly; authenticated users use the
--- guarded public wrapper below.
+-- Keep the maintenance routine in a non-exposed schema. Only its owner
+-- (the migration/cron owner) can execute it directly. The public transaction
+-- RPCs invoke it only after validating the authenticated caller.
 create schema if not exists luxe_internal;
 revoke all on schema luxe_internal from public, anon, authenticated;
 
@@ -682,6 +682,10 @@ revoke all on function public.booking_action(uuid, text, integer, text, text) fr
 -- This is a trigger function, not an RPC endpoint. The existing trigger keeps working
 -- after the function's direct EXECUTE privilege is revoked from client roles.
 revoke all on function public.on_new_message() from public, anon, authenticated;
+
+-- Trigger functions are not RPC endpoints; client roles need no direct EXECUTE.
+revoke all on function public.limit_pending_products() from public, anon, authenticated;
+revoke all on function public.review_edited_product() from public, anon, authenticated;
 
 -- -----------------------------------------------------------------------------
 -- 4. Analytics tables/RPCs used by the current Next.js pages.
