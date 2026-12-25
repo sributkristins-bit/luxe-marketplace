@@ -20,5 +20,8 @@ export async function sendPasswordReset(form: FormData) {
     redirectTo: callback.toString(),
   });
 
+  if (error?.code === "over_email_send_rate_limit" || error?.status === 429) {
+    redirect("/forgot-password?message=rate_limited");
+  }
   redirect("/forgot-password?message=" + (error ? "failed" : "sent"));
 }
