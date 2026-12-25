@@ -198,7 +198,10 @@ CREATE OR REPLACE FUNCTION public.chat_image_count (
   SECURITY DEFINER
   SET search_path TO ''
   AS $function$
-  select count(*) from storage.objects where bucket_id = 'chat-images' and name like cid || '/%'
+  select count(*) from storage.objects
+  where bucket_id = 'chat-images'
+    and name like cid || '/%'
+    and public.in_conversation(cid)
 $function$;
 
 REVOKE ALL ON FUNCTION "public"."chat_image_count"(text) FROM PUBLIC, "anon", "service_role";
