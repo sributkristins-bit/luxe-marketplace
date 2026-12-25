@@ -39,7 +39,7 @@ export default async function SellPage({
   if (!supabase || !userId) {
     return (
       <section className="mx-auto max-w-xl px-4 py-32 text-center">
-        <h1 className="font-display text-4xl">ลงขายสินค้า</h1>
+        <h1 className="font-display text-3xl sm:text-4xl">ลงขายสินค้า</h1>
         <p className="mt-4 text-muted">กรุณาเข้าสู่ระบบก่อนลงขาย</p>
         <Link href="/login" className="mt-8 inline-block bg-ink px-8 py-4 text-sm text-ivory">
           เข้าสู่ระบบ / สมัครสมาชิก
@@ -87,7 +87,7 @@ export default async function SellPage({
   }[] = mine.data ?? [];
 
   return (
-    <section className="mx-auto max-w-2xl px-4 py-12">
+    <section className="mx-auto w-full max-w-2xl px-3 py-8 sm:px-4 sm:py-12">
       <h1 className="font-display text-4xl">ลงขายสินค้า</h1>
       {message && messages[message] && (
         <p role="status" className="mt-4 border border-ink px-4 py-3 text-sm">
@@ -95,7 +95,7 @@ export default async function SellPage({
         </p>
       )}
 
-      <form action={createListing} className="mt-8 grid gap-4 bg-offwhite p-6 text-sm sm:grid-cols-2">
+      <form action={createListing} className="mt-6 grid min-w-0 gap-4 bg-offwhite p-4 text-sm sm:mt-8 sm:p-6 sm:grid-cols-2">
         <label className="sm:col-span-2">
           ชื่อสินค้า
           <input name="title" required minLength={3} maxLength={120} className={field} />
@@ -137,7 +137,7 @@ export default async function SellPage({
       </form>
 
       <div className="mt-10 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-display text-3xl">สินค้าของฉัน ({items.length})</h2>
+        <h2 className="font-display text-2xl sm:text-3xl">สินค้าของฉัน ({items.length})</h2>
         <Link href="/sell/store" className="border border-ink px-4 py-3 text-sm">
           จัดการหน้าร้านค้า
         </Link>
@@ -146,7 +146,7 @@ export default async function SellPage({
       <ul className="mt-4 divide-y divide-line border-y border-line text-sm">
         {items.map((item) => (
           <li key={item.id} className="py-4">
-            <div className="flex justify-between gap-4">
+            <div className="flex flex-col justify-between gap-2 xs:flex-row sm:flex-row">
               <span>
                 {item.brand} · {item.title}
                 <br />
