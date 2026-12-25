@@ -10,10 +10,13 @@ import { ProductViewTracker } from "@/components/ProductViewTracker";
 import { requestTransaction } from "@/app/transactions/actions";
 import { createAuthClient } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
+import { submitProductReport } from "@/app/products/actions";
 
 const transactionMessages: Record<string, string> = {
   product_unavailable: "สินค้าชิ้นนี้ถูกจองหรือขายไปแล้ว กรุณาตรวจสอบสถานะอีกครั้ง",
   transaction_failed: "ส่งคำขอไม่สำเร็จ กรุณาลองใหม่อีกครั้ง",
+  report_submitted: "ส่งรายงานให้ทีมงานตรวจสอบแล้ว ขอบคุณที่ช่วยดูแลตลาดของเรา",
+  report_failed: "ส่งรายงานไม่สำเร็จ กรุณาลองใหม่อีกครั้ง",
 };
 
 export default async function ProductPage({
@@ -124,6 +127,29 @@ export default async function ProductPage({
               สินค้ากำลังอยู่ระหว่างการยืนยันซื้อขาย
               <Link href="/transactions" className="ml-1 underline underline-offset-4">ดูรายการของฉัน</Link>
             </p>
+          )}
+
+          {currentUserId && currentUserId !== seller.id && (
+            <details className="mt-6 border border-line bg-white p-4">
+              <summary className="cursor-pointer text-sm">แจ้งปัญหาเกี่ยวกับประกาศนี้</summary>
+              <form action={submitProductReport.bind(null, product.id)} className="mt-4 grid gap-3">
+                <label className="text-xs text-muted">
+                  เหตุผลในการแจ้ง
+                  <select name="reason" required className="mt-1 w-full border border-line bg-ivory px-3 py-3 text-sm text-ink">
+                    <option value="suspected_counterfeit">สงสัยว่าเป็นสินค้าปลอม</option>
+                    <option value="misleading_information">ข้อมูลสินค้าไม่ตรง</option>
+                    <option value="prohibited_item">สินค้าไม่เหมาะสมหรือเป็นสินค้าต้องห้าม</option>
+                    <option value="wrong_category">หมวดหมู่ไม่ถูกต้อง</option>
+                    <option value="other">อื่น ๆ</option>
+                  </select>
+                </label>
+                <label className="text-xs text-muted">
+                  รายละเอียดเพิ่มเติม (ไม่บังคับ)
+                  <textarea name="details" maxLength={1000} rows={3} className="mt-1 w-full border border-line bg-ivory p-3 text-sm text-ink" placeholder="ช่วยอธิบายสิ่งที่พบให้ทีมงานเข้าใจ" />
+                </label>
+                <button className="justify-self-start border border-ink px-5 py-3 text-xs">ส่งรายงานให้แอดมิน</button>
+              </form>
+            </details>
           )}
 
           <div className="mt-8 bg-offwhite p-6 text-sm">
