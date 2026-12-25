@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createAuthClient } from "@/lib/auth";
 import { markAllNotificationsRead, markNotificationRead } from "./actions";
+import { AutoRefresh } from "@/components/AutoRefresh";
 
 type NotificationRow = {
   id: string; type: string; title: string; body: string; href: string;
