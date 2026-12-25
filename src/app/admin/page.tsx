@@ -65,6 +65,10 @@ const reportReasons: Record<string, string> = {
   other: "อื่น ๆ",
 };
 
+function safeSearch(value: string | undefined) {
+  return (value ?? "").replace(/[,%()\\]/g, " ").trim().slice(0, 80);
+}
+
 function relation<T>(value: T | T[] | null | undefined): T | null {
   if (Array.isArray(value)) return value[0] ?? null;
   return value ?? null;
@@ -116,9 +120,10 @@ function AdminTabs({ active, counts }: { active: Tab; counts: Partial<Record<Tab
 export default async function AdminDashboardPage({
   searchParams,
 }: {
-  searchParams: Promise<{ tab?: string; status?: string; message?: string }>;
+  searchParams: Promise<{ tab?: string; status?: string; message?: string; q?: string }>;
 }) {
   const params = await searchParams;
+  const search = safeSearch(params.q);
   const requestedTab = params.tab ?? "overview";
   const tab: Tab = tabs.some((item) => item.id === requestedTab) ? requestedTab as Tab : "overview";
   const { supabase, userId, isAdmin, displayName } = await getAdminContext();
@@ -200,16 +205,18 @@ export default async function AdminDashboardPage({
       : null;
     let query = supabase
       .from("products")
-      .select("id,title,brand,category_slug,condition,price_thb,status,availability,listed_at,image_url,image_path,seller:sellers(display_name)")
+      .select("id,title,brand,category_slug,condition,price_thb,status,availability,listed_at,image_url,image_path,seller:sellers(display_name,province,is_verified,bio,store_slug),category:categories(name_th)")
       .order("listed_at", { ascending: false })
       .limit(100);
     if (statusFilter) query = query.eq("status", statusFilter);
+    if (search) query = query.or(`title.ilike.%${search}%,brand.ilike.%${search}%,id.ilike.%${search}%`);
     const { data, error } = await query;
     const rows = (data ?? []) as unknown as {
       id: string; title: string; brand: string; category_slug: string; condition: string;
       price_thb: number; status: string; availability: string; listed_at: string;
       image_url: string | null; image_path: string | null;
-      seller: { display_name: string } | { display_name: string }[] | null;
+      seller: { display_name: string; province: string; is_verified: boolean; bio: string; store_slug: string | null } | { display_name: string; province: string; is_verified: boolean; bio: string; store_slug: string | null }[] | null;
+      category: { name_th: string } | { name_th: string }[] | null;
     }[];
     const conditionLabels: Record<string, string> = {
       new: "ของใหม่",
@@ -229,10 +236,18 @@ export default async function AdminDashboardPage({
             <Link href="/admin?tab=products" className="px-3 py-2 underline">ทั้งหมด</Link>
           </div>
         </div>
+        <form method="get" action="/admin" className="mt-5 flex flex-col gap-2 border border-line bg-white p-3 sm:flex-row">
+          <input type="hidden" name="tab" value="products" />
+          {statusFilter && <input type="hidden" name="status" value={statusFilter} />}
+          <input name="q" defaultValue={search} placeholder="ค้นหาชื่อสินค้า แบรนด์ หรือรหัสประกาศ" className="min-h-11 min-w-0 flex-1 bg-ivory px-3 text-sm outline-none" />
+          <button className="min-h-11 bg-ink px-5 text-xs text-ivory">ค้นหา</button>
+          {search && <Link href={statusFilter ? `/admin?tab=products&status=${statusFilter}` : "/admin?tab=products"} className="self-center px-2 text-xs underline">ล้างคำค้น</Link>}
+        </form>
         {error && <p role="alert" className="mt-5 border border-alert/30 bg-white p-4 text-sm text-alert">โหลดประกาศสินค้าไม่สำเร็จ</p>}
         <div className="mt-5 space-y-3">
           {rows.map((row) => {
             const seller = relation(row.seller);
+            const category = relation(row.category);
             const imageUrl = row.image_url ?? (row.image_path
               ? supabase.storage.from("product-images").getPublicUrl(row.image_path).data.publicUrl
               : null);
@@ -248,15 +263,17 @@ export default async function AdminDashboardPage({
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="font-display text-xl">{row.brand} · {row.title}</p>
-                        <p className="mt-1 text-xs text-muted">ผู้ขาย: {seller?.display_name ?? "ไม่ระบุ"} · {dateLabel(row.listed_at)}</p>
+                        <p className="mt-1 text-xs text-muted">ผู้ขาย: {seller?.display_name ?? "ไม่ระบุ"} {seller?.is_verified ? "· ร้านค้ายืนยันแล้ว" : "· ยังไม่ยืนยันร้านค้า"} · {dateLabel(row.listed_at)}</p>
                       </div>
                       <span className="border border-line px-3 py-1 text-xs">{statusLabels[row.status] ?? row.status}</span>
                     </div>
                     <p className="mt-3 text-sm">{Number(row.price_thb).toLocaleString("th-TH")} บาท</p>
                     <p className="mt-1 text-xs leading-6 text-muted">
-                      หมวดหมู่: {row.category_slug} · สภาพ: {conditionLabels[row.condition] ?? row.condition}
+                      หมวดหมู่: {category?.name_th ?? row.category_slug} · สภาพ: {conditionLabels[row.condition] ?? row.condition}
                     </p>
-                    <p className="mt-1 text-xs text-muted">สถานะการขาย: {statusLabels[row.availability] ?? row.availability}</p>
+                    <p className="mt-1 text-xs text-muted">สถานะการขาย: {statusLabels[row.availability] ?? row.availability} · รหัสประกาศ: <span className="font-mono">{row.id}</span></p>
+                    {seller?.province && <p className="mt-1 text-xs text-muted">จังหวัดผู้ขาย: {seller.province}</p>}
+                    {seller?.bio && <p className="mt-2 border-l-2 border-line pl-3 text-xs leading-6 text-muted">ข้อมูลร้านค้า: {seller.bio}</p>}
                   </div>
                 </div>
                 {row.status !== "sold" && (
@@ -284,16 +301,30 @@ export default async function AdminDashboardPage({
   }
 
   if (tab === "members") {
-    const { data, error } = await supabase
+    const roleFilter = ["buyer", "seller", "admin"].includes(params.status ?? "") ? params.status as string : null;
+    let memberQuery = supabase
       .from("user_profiles")
       .select("user_id,account_role,display_name,created_at")
       .order("created_at", { ascending: false })
       .limit(100);
+    if (roleFilter) memberQuery = memberQuery.eq("account_role", roleFilter);
+    if (search) memberQuery = memberQuery.ilike("display_name", `%${search}%`);
+    const { data, error } = await memberQuery;
     const rows = data ?? [];
     content = (
       <div className="mt-8">
         <h2 className="font-display text-2xl">สมาชิก</h2>
-        <p className="mt-1 text-xs leading-6 text-muted">เปลี่ยนบทบาทผู้ซื้อ/ผู้ขาย หรือเพิ่มผู้ดูแลร่วมได้จากที่นี่ ระบบจะไม่เปิดเผยอีเมลและเบอร์โทรของสมาชิก</p>
+        <p className="mt-1 text-xs leading-6 text-muted">ค้นหาและกรองสมาชิกตามประเภทบัญชี ระบบจะไม่เปิดเผยอีเมลและเบอร์โทรของสมาชิก</p>
+        <div className="mt-4 flex flex-wrap gap-2 text-xs">
+          {([{v:"",l:"ทั้งหมด"},{v:"buyer",l:"ผู้ซื้อ"},{v:"seller",l:"ผู้ขาย"},{v:"admin",l:"ผู้ดูแล"}]).map((item) => <Link key={item.v || "all"} href={`/admin?tab=members${item.v ? `&status=${item.v}` : ""}${search ? `&q=${encodeURIComponent(search)}` : ""}`} className={roleFilter === (item.v || null) ? "bg-ink px-3 py-2 text-ivory" : "border border-line px-3 py-2"}>{item.l}</Link>)}
+        </div>
+        <form method="get" action="/admin" className="mt-3 flex flex-col gap-2 border border-line bg-white p-3 sm:flex-row">
+          <input type="hidden" name="tab" value="members" />
+          {roleFilter && <input type="hidden" name="status" value={roleFilter} />}
+          <input name="q" defaultValue={search} placeholder="ค้นหาจากชื่อสมาชิก" className="min-h-11 min-w-0 flex-1 bg-ivory px-3 text-sm outline-none" />
+          <button className="min-h-11 bg-ink px-5 text-xs text-ivory">ค้นหา</button>
+          {search && <Link href={roleFilter ? `/admin?tab=members&status=${roleFilter}` : "/admin?tab=members"} className="self-center px-2 text-xs underline">ล้างคำค้น</Link>}
+        </form>
         {error && <p role="alert" className="mt-5 border border-alert/30 bg-white p-4 text-sm text-alert">โหลดข้อมูลสมาชิกไม่สำเร็จ</p>}
         <div className="mt-5 overflow-x-auto border border-line bg-white">
           <table className="w-full min-w-[760px] text-left text-sm">
@@ -317,11 +348,15 @@ export default async function AdminDashboardPage({
   }
 
   if (tab === "transactions") {
-    const { data, error } = await supabase
+    const reviewFilter = ["normal", "under_review", "resolved"].includes(params.status ?? "") ? params.status as string : null;
+    let transactionQuery = supabase
       .from("verified_transactions")
       .select("id,reference_id,product_id,buyer_id,seller_id,status,admin_review_status,admin_reviewed_at,created_at,expires_at,product:products(title,brand)")
       .order("created_at", { ascending: false })
-      .limit(50);
+      .limit(100);
+    if (reviewFilter) transactionQuery = transactionQuery.eq("admin_review_status", reviewFilter);
+    if (search) transactionQuery = transactionQuery.or(`reference_id.ilike.%${search}%,product_id.ilike.%${search}%`);
+    const { data, error } = await transactionQuery;
     const rows = (data ?? []) as unknown as {
       id: string; reference_id: string; product_id: string; buyer_id: string; seller_id: string; status: string;
       admin_review_status: string; admin_reviewed_at: string | null; created_at: string; expires_at: string;
@@ -341,6 +376,16 @@ export default async function AdminDashboardPage({
       <div className="mt-8">
         <h2 className="font-display text-2xl">รายการซื้อขาย</h2>
         <p className="mt-1 text-xs leading-6 text-muted">สถานะตรวจสอบภายในแยกจากสถานะยืนยันระหว่างผู้ซื้อและผู้ขาย แอดมินไม่สามารถทำเครื่องหมายว่าชำระเงินแล้วแทนคู่ซื้อขาย</p>
+        <div className="mt-4 flex flex-wrap gap-2 text-xs">
+          {([{v:"",l:"ทั้งหมด"},{v:"normal",l:"ปกติ"},{v:"under_review",l:"กำลังตรวจสอบ"},{v:"resolved",l:"ตรวจสอบเสร็จแล้ว"}]).map((item) => <Link key={item.v || "all"} href={`/admin?tab=transactions${item.v ? `&status=${item.v}` : ""}${search ? `&q=${encodeURIComponent(search)}` : ""}`} className={reviewFilter === (item.v || null) ? "bg-ink px-3 py-2 text-ivory" : "border border-line px-3 py-2"}>{item.l}</Link>)}
+        </div>
+        <form method="get" action="/admin" className="mt-3 flex flex-col gap-2 border border-line bg-white p-3 sm:flex-row">
+          <input type="hidden" name="tab" value="transactions" />
+          {reviewFilter && <input type="hidden" name="status" value={reviewFilter} />}
+          <input name="q" defaultValue={search} placeholder="ค้นหาเลขอ้างอิงหรือรหัสสินค้า" className="min-h-11 min-w-0 flex-1 bg-ivory px-3 text-sm outline-none" />
+          <button className="min-h-11 bg-ink px-5 text-xs text-ivory">ค้นหา</button>
+          {search && <Link href={reviewFilter ? `/admin?tab=transactions&status=${reviewFilter}` : "/admin?tab=transactions"} className="self-center px-2 text-xs underline">ล้างคำค้น</Link>}
+        </form>
         {error && <p role="alert" className="mt-5 border border-alert/30 bg-white p-4 text-sm text-alert">โหลดรายการซื้อขายไม่สำเร็จ</p>}
         <div className="mt-5 space-y-4">
           {rows.map((row) => {
@@ -391,11 +436,15 @@ export default async function AdminDashboardPage({
   }
 
   if (tab === "reports") {
-    const { data, error } = await supabase
+    const reportFilter = ["open", "in_review", "resolved", "dismissed"].includes(params.status ?? "") ? params.status as string : null;
+    let reportQuery = supabase
       .from("product_reports")
       .select("id,product_id,reporter_user_id,reason,details,status,created_at,reviewed_at,product:products(title,brand)")
       .order("created_at", { ascending: false })
       .limit(100);
+    if (reportFilter) reportQuery = reportQuery.eq("status", reportFilter);
+    if (search) reportQuery = reportQuery.or(`details.ilike.%${search}%,reason.ilike.%${search}%,product_id.ilike.%${search}%`);
+    const { data, error } = await reportQuery;
     const rows = (data ?? []) as unknown as {
       id: string; product_id: string; reporter_user_id: string; reason: string; details: string;
       status: string; created_at: string; reviewed_at: string | null;
@@ -404,7 +453,17 @@ export default async function AdminDashboardPage({
     content = (
       <div className="mt-8">
         <h2 className="font-display text-2xl">รายงานปัญหาจากสมาชิก</h2>
-        <p className="mt-1 text-xs text-muted">ติดตามและปิดเรื่องได้จากหน้านี้</p>
+        <p className="mt-1 text-xs text-muted">ติดตาม ตรวจสอบ และปิดเรื่องได้จากหน้านี้</p>
+        <div className="mt-4 flex flex-wrap gap-2 text-xs">
+          {([{v:"",l:"ทั้งหมด"},{v:"open",l:"รายการใหม่"},{v:"in_review",l:"กำลังตรวจสอบ"},{v:"resolved",l:"ดำเนินการแล้ว"},{v:"dismissed",l:"ยุติเรื่อง"}]).map((item) => <Link key={item.v || "all"} href={`/admin?tab=reports${item.v ? `&status=${item.v}` : ""}${search ? `&q=${encodeURIComponent(search)}` : ""}`} className={reportFilter === (item.v || null) ? "bg-ink px-3 py-2 text-ivory" : "border border-line px-3 py-2"}>{item.l}</Link>)}
+        </div>
+        <form method="get" action="/admin" className="mt-3 flex flex-col gap-2 border border-line bg-white p-3 sm:flex-row">
+          <input type="hidden" name="tab" value="reports" />
+          {reportFilter && <input type="hidden" name="status" value={reportFilter} />}
+          <input name="q" defaultValue={search} placeholder="ค้นหารายละเอียด เหตุผล หรือรหัสสินค้า" className="min-h-11 min-w-0 flex-1 bg-ivory px-3 text-sm outline-none" />
+          <button className="min-h-11 bg-ink px-5 text-xs text-ivory">ค้นหา</button>
+          {search && <Link href={reportFilter ? `/admin?tab=reports&status=${reportFilter}` : "/admin?tab=reports"} className="self-center px-2 text-xs underline">ล้างคำค้น</Link>}
+        </form>
         {error && <p role="alert" className="mt-5 border border-alert/30 bg-white p-4 text-sm text-alert">โหลดรายงานไม่สำเร็จ</p>}
         <div className="mt-5 space-y-3">
           {rows.map((row) => {
