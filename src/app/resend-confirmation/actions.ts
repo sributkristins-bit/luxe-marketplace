@@ -22,5 +22,11 @@ export async function resendSignupConfirmation(form: FormData) {
     options: { emailRedirectTo: callback.toString() },
   });
 
+  if (error?.code === "over_email_send_rate_limit" || error?.status === 429) {
+    redirect("/resend-confirmation?message=rate_limited");
+  }
+  if (error?.code === "email_address_not_authorized") {
+    redirect("/resend-confirmation?message=not_authorized");
+  }
   redirect("/resend-confirmation?message=" + (error ? "failed" : "sent"));
 }
