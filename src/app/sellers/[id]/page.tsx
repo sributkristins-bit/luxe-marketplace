@@ -10,9 +10,9 @@ export default async function SellerPage({ params }: { params: Promise<{ id: str
   const items = (await getAllProducts()).filter((p) => p.sellerId === seller.id);
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-12">
-      <div className="bg-offwhite px-6 py-10 text-center">
-        <h1 className="font-display text-4xl">{seller.displayName}</h1>
+    <section className="mx-auto w-full max-w-6xl px-3 py-8 sm:px-6 sm:py-12">
+      <div className="bg-offwhite px-4 py-8 text-center sm:px-6 sm:py-10">
+        <h1 className="break-words font-display text-3xl sm:text-4xl">{seller.displayName}</h1>
         <p className="mt-3 text-sm text-muted">
           {seller.province} · เข้าร่วมปี {seller.joinedYear + 543}
           {seller.isVerified ? " · ยืนยันแล้ว (ตัวอย่าง)" : " · ยังไม่ยืนยัน"}
