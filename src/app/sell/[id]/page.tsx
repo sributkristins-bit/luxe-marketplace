@@ -61,7 +61,22 @@ export default async function EditPage({ params, searchParams }: {
             {Object.entries(conditionLabel).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
         </label>
-        <label className="sm:col-span-2">เปลี่ยนรูป (ไม่เลือก = ใช้รูปเดิม)
+        <label className="sm:col-span-2">รายละเอียดสภาพและตำหนิ (ไม่บังคับ)
+          <textarea name="conditionNotes" rows={4} maxLength={1000} defaultValue={item.condition_notes ?? ""} className={field} placeholder="ระบุร่องรอยการใช้งาน ตำหนิ การซ่อมแซม หรืออุปกรณ์ที่ได้รับ" />
+        </label>
+        <div className="sm:col-span-2"><ConditionGuide /></div>
+        {Array.isArray(item.additional_image_paths) && item.additional_image_paths.length > 0 && (
+          <div className="sm:col-span-2">
+            <p className="text-xs text-muted">ภาพรายละเอียดปัจจุบัน ({item.additional_image_paths.length}/4)</p>
+            <div className="mt-2 grid grid-cols-4 gap-2">
+              {item.additional_image_paths.map((path: string) => <img key={path} src={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/product-images/${path}`} alt="ภาพรายละเอียดสินค้า" className="aspect-square w-full bg-white object-contain" />)}
+            </div>
+          </div>
+        )}
+        <label className="sm:col-span-2">เพิ่มภาพรายละเอียด / ตำหนิ (เพิ่มได้ไม่เกิน 4 ภาพรวม)
+          <input type="file" name="detailImages" accept="image/jpeg,image/png,image/webp" multiple className={field} />
+        </label>
+        <label className="sm:col-span-2">เปลี่ยนรูปหลัก (ไม่เลือก = ใช้รูปเดิม)
           <ImageInput className={field} required={false} />
         </label>
         <button type="submit" className="cursor-pointer bg-ink px-8 py-4 text-ivory hover:bg-charcoal sm:col-span-2">บันทึกการแก้ไข</button>
