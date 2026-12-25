@@ -178,3 +178,64 @@ export async function updateProductReportStatus(form: FormData) {
   revalidatePath("/admin");
   redirect(adminUrl("reports", logged ? "report_saved" : "saved_audit_warning"));
 }
+
+export async function updateMemberRole(form: FormData) {
+  const { supabase, userId } = await requireAdmin();
+  const targetUserId = String(form.get("userId") ?? "").trim();
+  const nextRole = String(form.get("role") ?? "");
+
+  if (!/^[0-9a-f-]{36}$/i.test(targetUserId) || !["buyer", "seller", "admin"].includes(nextRole)) {
+    redirect(adminUrl("members", "member_role_failed"));
+  }
+  if (targetUserId === userId) {
+    redirect(adminUrl("members", "member_self_change_blocked"));
+  }
+
+  const { data: target, error: targetError } = await supabase
+    .from("user_profiles")
+    .select("user_id,account_role,display_name")
+    .eq("user_id", targetUserId)
+    .maybeSingle();
+
+  if (targetError || !target) redirect(adminUrl("members", "member_role_failed"));
+  if (target.account_role === nextRole) redirect(adminUrl("members", "member_role_same"));
+
+  if (nextRole === "seller") {
+    const { data: seller, error: sellerError } = await supabase
+      .from("sellers")
+      .select("id")
+      .eq("id", targetUserId)
+      .maybeSingle();
+    if (sellerError || !seller) redirect(adminUrl("members", "member_seller_setup_required"));
+  }
+
+  if (target.account_role === "admin" && nextRole !== "admin") {
+    const { count, error: countError } = await supabase
+      .from("user_profiles")
+      .select("user_id", { count: "exact", head: true })
+      .eq("account_role", "admin");
+    if (countError || (count ?? 0) <= 1) {
+      redirect(adminUrl("members", "member_last_admin_blocked"));
+    }
+  }
+
+  const { error } = await supabase
+    .from("user_profiles")
+    .update({ account_role: nextRole })
+    .eq("user_id", targetUserId);
+
+  if (error) redirect(adminUrl("members", "member_role_failed"));
+
+  const roleLabel = nextRole === "admin" ? "ผู้ดูแล" : nextRole === "seller" ? "ผู้ขาย" : "ผู้ซื้อ";
+  const logged = await audit(
+    supabase,
+    userId,
+    "member.role_changed",
+    "user_profile",
+    targetUserId,
+    `เปลี่ยนบทบาท ${target.display_name ?? targetUserId.slice(0, 8)} เป็น ${roleLabel}`,
+  );
+
+  revalidatePath("/admin");
+  redirect(adminUrl("members", logged ? "member_role_saved" : "saved_audit_warning"));
+}
