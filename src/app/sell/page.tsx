@@ -14,11 +14,11 @@ const messages: Record<string, string> = {
   limit: "คุณมีสินค้ารออนุมัติครบ 10 ชิ้นแล้ว",
   failed: "บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง",
   saved: "บันทึกแล้ว",
-  edited: "บันทึกการแก้ไขสินค้าเรียบร้อยแล้ว",
+  edited: "บันทึกการแก้ไขแล้ว สินค้าจะรอตรวจสอบก่อนแสดงอีกครั้ง",
 };
 
 const statusLabel: Record<string, string> = {
-  pending: "ฉบับร่าง",
+  pending: "รอตรวจสอบ",
   active: "ขึ้นเว็บแล้ว",
   hidden: "ถูกซ่อน",
   sold: "ขายแล้ว",
