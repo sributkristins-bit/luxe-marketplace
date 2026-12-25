@@ -25,7 +25,7 @@ function AccountForm({ title, action, submit, newPassword }: {
   newPassword?: boolean;
 }) {
   return (
-    <form action={action} className="bg-offwhite p-8 text-sm">
+    <form action={action} className="min-w-0 bg-offwhite p-4 text-sm sm:p-8">
       <h2 className="font-display text-3xl">{title}</h2>
       <label className="mt-6 block">
         อีเมล
@@ -59,13 +59,13 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   }
 
   return (
-    <section className="mx-auto max-w-3xl px-4 py-16">
-      <h1 className="font-display text-4xl">บัญชีของฉัน</h1>
+    <section className="mx-auto w-full max-w-3xl px-3 py-8 sm:px-4 sm:py-16">
+      <h1 className="font-display text-3xl sm:text-4xl">บัญชีของฉัน</h1>
       {!supabase && <p className="mt-4">{messages.config}</p>}
       {message && messages[message] && <p role="status" className="mt-4 border border-ink px-4 py-3 text-sm">{messages[message]}</p>}
 
       {email ? (
-        <div className="mt-8 bg-offwhite p-8">
+        <div className="mt-6 bg-offwhite p-4 sm:mt-8 sm:p-8">
           <p className="text-sm text-muted">เข้าสู่ระบบด้วย</p>
           <p className="mt-1 break-all font-display text-2xl">{email}</p>
           {accountRole === "admin" && (
@@ -82,7 +82,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <p className="mt-3 text-sm text-muted">
             เข้าสู่ระบบหรือสร้างบัญชีเพื่อเลือกซื้อสินค้า ติดต่อร้านค้า และจัดการรายการของคุณ
           </p>
-          <div className="mt-8 grid gap-6 md:grid-cols-2">
+          <div className="mt-6 grid min-w-0 gap-4 sm:mt-8 sm:gap-6 md:grid-cols-2">
             <AccountForm title="เข้าสู่ระบบ" action={signIn} submit="เข้าสู่ระบบ" />
             <AccountForm title="สมัครสมาชิก" action={signUp} submit="สร้างบัญชี" newPassword />
           </div>
