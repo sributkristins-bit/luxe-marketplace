@@ -7,18 +7,18 @@ import { availabilityLabel, conditionLabel, formatThb } from "@/lib/format";
 import { getCategories } from "@/lib/repository";
 
 const messages: Record<string, string> = {
-  submitted: "ส่งสินค้าแล้ว รอผู้ดูแลอนุมัติก่อนขึ้นเว็บ",
+  submitted: "ลงสินค้าเรียบร้อยแล้ว สินค้าพร้อมแสดงบนเว็บไซต์",
   invalid: "ข้อมูลไม่ครบหรือไม่ถูกต้อง ตรวจอีกครั้ง",
   image: "รูปต้องเป็น JPG, PNG หรือ WEBP และไม่เกิน 5 MB",
   upload: "อัปโหลดรูปไม่สำเร็จ",
   limit: "คุณมีสินค้ารออนุมัติครบ 10 ชิ้นแล้ว",
   failed: "บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง",
   saved: "บันทึกแล้ว",
-  edited: "บันทึกการแก้ไขแล้ว สินค้ากลับไปรออนุมัติก่อนขึ้นเว็บอีกครั้ง",
+  edited: "บันทึกการแก้ไขสินค้าเรียบร้อยแล้ว",
 };
 
 const statusLabel: Record<string, string> = {
-  pending: "รออนุมัติ",
+  pending: "ฉบับร่าง",
   active: "ขึ้นเว็บแล้ว",
   hidden: "ถูกซ่อน",
   sold: "ขายแล้ว",
@@ -132,7 +132,7 @@ export default async function SellPage({
           ใช้รูปที่คุณถ่ายเอง อย่าให้เห็นบัตรประชาชน ที่อยู่ หรือข้อมูลส่วนตัว
         </p>
         <button type="submit" className="cursor-pointer bg-ink px-8 py-4 text-ivory hover:bg-charcoal sm:col-span-2">
-          ส่งให้ตรวจสอบ
+          ลงขายสินค้า
         </button>
       </form>
 
