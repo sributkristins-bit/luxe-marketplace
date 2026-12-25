@@ -59,19 +59,19 @@ export default async function ProductPage({
         กลับไปหมวด{category?.nameTh}
       </Link>
 
-      <div className="mt-8 grid gap-10 md:grid-cols-2">
-        <div className="aspect-[4/5] bg-offwhite p-12 text-charcoal">
+      <div className="mt-6 grid min-w-0 gap-6 sm:mt-8 sm:gap-10 md:grid-cols-2">
+        <div className="relative aspect-[4/5] min-w-0 overflow-hidden bg-offwhite p-4 text-charcoal sm:p-8 md:p-10">
           {product.imageUrl ? (
-            <img src={product.imageUrl} alt={product.title} className="h-full w-full object-cover" />
+            <img src={product.imageUrl} alt={product.title} className="h-full w-full object-contain" />
           ) : (
             <ProductArt category={product.category} label={product.title} />
           )}
         </div>
 
         <div>
-          <h1 className="font-display text-4xl">{product.brand}</h1>
+          <h1 className="break-words font-display text-3xl sm:text-4xl">{product.brand}</h1>
           <p className="mt-2 text-lg text-charcoal">{product.title}</p>
-          <p className="mt-6 text-2xl font-medium">{formatThb(product.priceThb)}</p>
+          <p className="mt-5 text-2xl font-medium sm:mt-6">{formatThb(product.priceThb)}</p>
           <p className="mt-2 text-xs text-muted">
             {typeof viewCount === "number"
               ? `เข้าชม ${viewCount.toLocaleString("th-TH")} เซสชัน · คลิกดู ${typeof clickCount === "number" ? clickCount.toLocaleString("th-TH") : "—"} ครั้ง`
@@ -152,20 +152,20 @@ export default async function ProductPage({
             </details>
           )}
 
-          <div className="mt-8 bg-offwhite p-6 text-sm">
+          <div className="mt-8 bg-offwhite p-4 text-sm sm:p-6">
             <p className="text-muted">ผู้ขาย</p>
             <p className="mt-1 font-display text-2xl">{seller.displayName}</p>
             <p className="mt-1 text-muted">
               {seller.province}
               {seller.isVerified ? " · ยืนยันแล้ว (ตัวอย่าง)" : " · ยังไม่ยืนยัน"}
             </p>
-            <Link href={`/sellers/${seller.id}`} className="mt-4 inline-block underline underline-offset-8">
+            <Link href={`/sellers/${seller.id}`} className="mt-4 inline-flex min-h-11 items-center underline underline-offset-8">
               ดูโปรไฟล์ผู้ขาย
             </Link>
             {isValidSellerId && (
               <Link
                 href={seller.storeSlug ? `/store/${seller.storeSlug}` : `/sellers/${seller.id}`}
-                className="ml-4 mt-4 inline-block underline underline-offset-8"
+                className="ml-4 mt-4 inline-flex min-h-11 items-center underline underline-offset-8"
               >
                 หน้าร้านค้า
               </Link>
@@ -175,7 +175,7 @@ export default async function ProductPage({
       </div>
 
       {related.length > 0 && (
-        <section className="mt-20">
+        <section className="mt-14 sm:mt-20">
           <h2 className="font-display text-3xl">สินค้าในหมวดเดียวกัน</h2>
           <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4">
             {related.map((item) => <ProductCard key={item.id} product={item} />)}
