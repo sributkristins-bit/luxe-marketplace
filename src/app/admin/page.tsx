@@ -1,83 +1,408 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAdminContext } from "@/lib/admin";
+import {
+  addTransactionNote,
+  updateProductReportStatus,
+  updateProductStatus,
+  updateTransactionReviewStatus,
+} from "./actions";
 
 export const dynamic = "force-dynamic";
 
-const modules = [
-  {
-    title: "สถิติและ Analytics",
-    description: "ดูยอดเข้าชมเว็บไซต์ การเปิดดูสินค้า การคลิก และรายการซื้อขายที่ยืนยันร่วมกัน",
-    status: "พร้อมใช้งาน",
-    href: "/admin/analytics",
-    active: true,
-  },
-  {
-    title: "จัดการประกาศสินค้า",
-    description: "การตรวจสอบ ซ่อน หรือคืนสถานะประกาศ ต้องเพิ่มสิทธิ์ Admin ในฐานข้อมูลก่อน",
-    status: "ยังไม่เปิดใช้",
-    href: null,
-    active: false,
-  },
-  {
-    title: "จัดการสมาชิก",
-    description: "การดูข้อมูลสมาชิกทั้งหมดและระงับบัญชียังไม่เปิด เพราะต้องกำหนดสิทธิ์ข้อมูลส่วนบุคคลเพิ่มเติม",
-    status: "ยังไม่เปิดใช้",
-    href: null,
-    active: false,
-  },
-  {
-    title: "รายงานและข้อร้องเรียน",
-    description: "ยังไม่มีระบบรับเรื่องและสถานะการจัดการรายงานใน Backend",
-    status: "ยังไม่เปิดใช้",
-    href: null,
-    active: false,
-  },
-  {
-    title: "ตรวจสอบรายการซื้อขาย",
-    description: "ขณะนี้มีเฉพาะสถิติยอดรวม การเปิดดูรายการธุรกรรมรายบุคคลสำหรับ Admin ยังไม่เปิด",
-    status: "ยังไม่เปิดใช้",
-    href: null,
-    active: false,
-  },
-] as const;
+type Tab = "overview" | "products" | "members" | "transactions" | "reports" | "activity";
+const tabs: { id: Tab; label: string }[] = [
+  { id: "overview", label: "ภาพรวม" },
+  { id: "products", label: "สินค้า" },
+  { id: "members", label: "สมาชิก" },
+  { id: "transactions", label: "ซื้อขาย" },
+  { id: "reports", label: "รายงาน" },
+  { id: "activity", label: "ประวัติการทำงาน" },
+];
 
-function formatNumber(value: unknown) {
-  return typeof value === "number" && Number.isFinite(value)
-    ? value.toLocaleString("th-TH")
-    : "—";
+const messages: Record<string, string> = {
+  product_saved: "อัปเดตสถานะประกาศสินค้าแล้ว",
+  transaction_saved: "บันทึกสถานะตรวจสอบภายในแล้ว โดยไม่เปลี่ยนสถานะยืนยันของคู่ซื้อขาย",
+  note_saved: "เพิ่มบันทึกภายในรายการแล้ว",
+  report_saved: "อัปเดตสถานะรายงานแล้ว",
+  saved_audit_warning: "บันทึกข้อมูลแล้ว แต่บันทึกประวัติการทำงานไม่สำเร็จ กรุณาตรวจสอบ",
+  sold_cannot_publish: "สินค้าที่ทำเครื่องหมายว่าขายแล้วไม่สามารถนำกลับมาเผยแพร่จากหน้านี้ได้",
+  action_failed: "ดำเนินการไม่สำเร็จหรือรายการถูกเปลี่ยนแปลงแล้ว กรุณาโหลดหน้าใหม่",
+  note_failed: "เพิ่มบันทึกไม่สำเร็จ กรุณาตรวจสอบข้อความและลองอีกครั้ง",
+};
+
+const statusLabels: Record<string, string> = {
+  pending: "รอตรวจสอบ",
+  active: "เผยแพร่",
+  hidden: "ซ่อนประกาศ",
+  sold: "ขายแล้ว",
+  available: "พร้อมขาย",
+  reserved: "กำลังยืนยันซื้อขาย",
+  normal: "ปกติ",
+  under_review: "กำลังตรวจสอบ",
+  resolved: "ตรวจสอบเสร็จแล้ว",
+  open: "รายการใหม่",
+  in_review: "กำลังตรวจสอบ",
+  dismissed: "ยุติเรื่อง",
+  verified: "คู่ซื้อขายยืนยันครบ",
+  cancelled: "ยกเลิก",
+  disputed: "มีข้อโต้แย้ง",
+};
+
+const reportReasons: Record<string, string> = {
+  suspected_counterfeit: "สงสัยว่าเป็นสินค้าปลอม",
+  misleading_information: "ข้อมูลสินค้าไม่ตรง",
+  prohibited_item: "สินค้าไม่เหมาะสม/ต้องห้าม",
+  wrong_category: "หมวดหมู่ไม่ถูกต้อง",
+  other: "อื่น ๆ",
+};
+
+function relation<T>(value: T | T[] | null | undefined): T | null {
+  if (Array.isArray(value)) return value[0] ?? null;
+  return value ?? null;
 }
 
-export default async function AdminDashboardPage() {
+function dateLabel(value: string | null | undefined) {
+  if (!value) return "—";
+  return new Date(value).toLocaleString("th-TH", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "Asia/Bangkok",
+  });
+}
+
+function Metric({ label, value, note }: { label: string; value: string | number; note: string }) {
+  return (
+    <article className="border border-line bg-white p-4 sm:p-6">
+      <p className="font-display text-3xl sm:text-4xl">{value}</p>
+      <h3 className="mt-3 text-sm">{label}</h3>
+      <p className="mt-1 text-[11px] leading-5 text-muted">{note}</p>
+    </article>
+  );
+}
+
+function AdminTabs({ active }: { active: Tab }) {
+  return (
+    <nav aria-label="เมนูแอดมิน" className="mt-7 flex gap-2 overflow-x-auto border-b border-line pb-3">
+      {tabs.map((tab) => (
+        <Link
+          key={tab.id}
+          href={`/admin?tab=${tab.id}`}
+          aria-current={active === tab.id ? "page" : undefined}
+          className={active === tab.id
+            ? "shrink-0 bg-ink px-4 py-3 text-xs text-ivory"
+            : "shrink-0 border border-line bg-white px-4 py-3 text-xs hover:bg-offwhite"}
+        >
+          {tab.label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+export default async function AdminDashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string; status?: string; message?: string }>;
+}) {
+  const params = await searchParams;
+  const requestedTab = params.tab ?? "overview";
+  const tab: Tab = tabs.some((item) => item.id === requestedTab) ? requestedTab as Tab : "overview";
   const { supabase, userId, isAdmin, displayName } = await getAdminContext();
 
   if (!supabase || !userId) redirect("/login?message=admin_login");
-
   if (!isAdmin) {
     return (
       <section className="mx-auto max-w-xl px-4 py-24 text-center">
         <p className="text-xs tracking-[0.25em] text-muted">LUXE MARKET / ADMIN</p>
         <h1 className="mt-4 font-display text-3xl">ไม่มีสิทธิ์เข้าถึง</h1>
         <p className="mt-3 text-sm leading-7 text-muted">
-          บัญชีนี้ยังไม่ได้รับสิทธิ์ผู้ดูแลระบบ หากคุณเป็นเจ้าของเว็บไซต์
-          ต้องกำหนด account_role เป็น admin ให้บัญชีนี้ใน Supabase ก่อน
+          บัญชีนี้ยังไม่ได้รับสิทธิ์ผู้ดูแลระบบ ติดต่อเจ้าของเว็บไซต์เพื่อกำหนดสิทธิ์ให้บัญชีนี้
         </p>
-        <Link href="/" className="mt-6 inline-block border border-ink px-6 py-3 text-sm">
-          กลับหน้าเว็บไซต์
-        </Link>
+        <Link href="/" className="mt-6 inline-block border border-ink px-6 py-3 text-sm">กลับหน้าเว็บไซต์</Link>
       </section>
     );
   }
 
-  const { data, error } = await supabase.rpc("get_marketplace_analytics");
-  const stats = Array.isArray(data) ? data[0] : null;
+  const [analyticsResult, pendingResult, reportResult, reviewResult] = await Promise.all([
+    supabase.rpc("get_marketplace_analytics"),
+    supabase.from("products").select("id", { count: "exact", head: true }).eq("status", "pending"),
+    supabase.from("product_reports").select("id", { count: "exact", head: true }).in("status", ["open", "in_review"]),
+    supabase.from("verified_transactions").select("id", { count: "exact", head: true }).eq("admin_review_status", "under_review"),
+  ]);
 
-  const metrics = [
-    { label: "การเข้าชมเว็บไซต์", value: formatNumber(stats?.site_visits), note: "จำนวนเซสชันที่นับได้" },
-    { label: "การเปิดดูสินค้า", value: formatNumber(stats?.product_views), note: "จำนวนเซสชันหน้าสินค้า" },
-    { label: "การคลิกสินค้า", value: formatNumber(stats?.product_clicks), note: "จำนวนเซสชันที่คลิก" },
-    { label: "ซื้อขายที่ยืนยันร่วมกัน", value: formatNumber(stats?.verified_sales), note: "ทั้งผู้ซื้อและผู้ขายยืนยันแล้ว" },
-  ];
+  const analytics = Array.isArray(analyticsResult.data) ? analyticsResult.data[0] : null;
+  const pendingCount = pendingResult.count ?? 0;
+  const reportCount = reportResult.count ?? 0;
+  const reviewCount = reviewResult.count ?? 0;
+  let content: React.ReactNode = null;
+
+  if (tab === "overview") {
+    content = (
+      <div className="mt-8">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="font-display text-2xl">ภาพรวมเว็บไซต์</h2>
+            <p className="mt-1 text-xs text-muted">ข้อมูลจริงจาก Supabase · อัปเดตเมื่อเปิดหน้านี้</p>
+          </div>
+          <Link href="/admin/analytics" className="text-xs underline underline-offset-4">ดู Analytics เพิ่มเติม ↗</Link>
+        </div>
+        <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <Metric label="เข้าชมเว็บไซต์" value={Number(analytics?.site_visits ?? 0).toLocaleString("th-TH")} note="จำนวนเซสชันที่บันทึกได้" />
+          <Metric label="เปิดดูสินค้า" value={Number(analytics?.product_views ?? 0).toLocaleString("th-TH")} note="จำนวนเซสชันหน้าสินค้า" />
+          <Metric label="ประกาศรอตรวจ" value={pendingCount.toLocaleString("th-TH")} note="รายการที่ยังไม่เผยแพร่" />
+          <Metric label="รายงานที่ต้องจัดการ" value={reportCount.toLocaleString("th-TH")} note="รายการใหม่และกำลังตรวจสอบ" />
+        </div>
+        <div className="mt-8 grid gap-3 md:grid-cols-2">
+          <Link href="/admin?tab=products&status=pending" className="flex items-center justify-between border border-line bg-white p-5 transition hover:bg-offwhite">
+            <span><b className="block text-sm">ตรวจประกาศสินค้า</b><span className="mt-1 block text-xs text-muted">อนุมัติให้เผยแพร่หรือซ่อนประกาศ</span></span>
+            <span className="font-display text-3xl">{pendingCount}</span>
+          </Link>
+          <Link href="/admin?tab=reports" className="flex items-center justify-between border border-line bg-white p-5 transition hover:bg-offwhite">
+            <span><b className="block text-sm">จัดการรายงานปัญหา</b><span className="mt-1 block text-xs text-muted">ตรวจสอบเรื่องที่ผู้ใช้แจ้งเข้ามา</span></span>
+            <span className="font-display text-3xl">{reportCount}</span>
+          </Link>
+          <Link href="/admin?tab=transactions" className="flex items-center justify-between border border-line bg-white p-5 transition hover:bg-offwhite">
+            <span><b className="block text-sm">ติดตามรายการซื้อขาย</b><span className="mt-1 block text-xs text-muted">เพิ่มบันทึกและสถานะตรวจสอบภายใน</span></span>
+            <span className="font-display text-3xl">{reviewCount}</span>
+          </Link>
+          <Link href="/admin?tab=members" className="flex items-center justify-between border border-line bg-white p-5 transition hover:bg-offwhite">
+            <span><b className="block text-sm">ดูแลสมาชิก</b><span className="mt-1 block text-xs text-muted">ดูรายชื่อและประเภทบัญชี</span></span>
+            <span className="text-xs underline">เปิดรายการ ↗</span>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (tab === "products") {
+    const statusFilter = ["pending", "active", "hidden", "sold"].includes(params.status ?? "")
+      ? params.status as string
+      : null;
+    let query = supabase
+      .from("products")
+      .select("id,title,brand,price_thb,status,availability,listed_at,seller:sellers(display_name)")
+      .order("listed_at", { ascending: false })
+      .limit(100);
+    if (statusFilter) query = query.eq("status", statusFilter);
+    const { data, error } = await query;
+    const rows = (data ?? []) as unknown as {
+      id: string; title: string; brand: string; price_thb: number; status: string;
+      availability: string; listed_at: string; seller: { display_name: string } | { display_name: string }[] | null;
+    }[];
+
+    content = (
+      <div className="mt-8">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div><h2 className="font-display text-2xl">จัดการประกาศสินค้า</h2><p className="mt-1 text-xs text-muted">แสดงสูงสุด 100 รายการล่าสุด</p></div>
+          <div className="flex flex-wrap gap-2 text-xs">
+            {(["pending", "active", "hidden", "sold"] as const).map((s) => (
+              <Link key={s} href={`/admin?tab=products&status=${s}`} className={statusFilter === s ? "bg-ink px-3 py-2 text-ivory" : "border border-line px-3 py-2"}>{statusLabels[s]}</Link>
+            ))}
+            <Link href="/admin?tab=products" className="px-3 py-2 underline">ทั้งหมด</Link>
+          </div>
+        </div>
+        {error && <p role="alert" className="mt-5 border border-alert/30 bg-white p-4 text-sm text-alert">โหลดประกาศสินค้าไม่สำเร็จ</p>}
+        <div className="mt-5 space-y-3">
+          {rows.map((row) => {
+            const seller = relation(row.seller);
+            return (
+              <article key={row.id} className="border border-line bg-white p-4 sm:p-5">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="font-display text-xl">{row.brand} · {row.title}</p>
+                    <p className="mt-1 text-xs text-muted">ผู้ขาย: {seller?.display_name ?? "ไม่ระบุ"} · {dateLabel(row.listed_at)}</p>
+                    <p className="mt-2 text-sm">{Number(row.price_thb).toLocaleString("th-TH")} บาท <span className="ml-2 text-xs text-muted">สถานะสินค้า: {statusLabels[row.availability] ?? row.availability}</span></p>
+                  </div>
+                  <span className="border border-line px-3 py-1 text-xs">{statusLabels[row.status] ?? row.status}</span>
+                </div>
+                {row.status !== "sold" && (
+                  <form action={updateProductStatus} className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-3">
+                    <input type="hidden" name="id" value={row.id} />
+                    <label className="text-xs text-muted" htmlFor={`product-status-${row.id}`}>เปลี่ยนสถานะ</label>
+                    <select id={`product-status-${row.id}`} name="status" defaultValue={row.status} className="min-h-10 border border-line bg-ivory px-3 text-sm">
+                      <option value="pending">รอตรวจสอบ</option>
+                      <option value="active">เผยแพร่</option>
+                      <option value="hidden">ซ่อนประกาศ</option>
+                    </select>
+                    <button className="min-h-10 bg-ink px-4 py-2 text-xs text-ivory">บันทึก</button>
+                    <Link href={`/products/${encodeURIComponent(row.id)}`} className="text-xs underline underline-offset-4">ดูหน้าสินค้า</Link>
+                  </form>
+                )}
+              </article>
+            );
+          })}
+          {!error && rows.length === 0 && <p className="border-y border-line py-12 text-center text-sm text-muted">ไม่พบประกาศในสถานะนี้</p>}
+        </div>
+      </div>
+    );
+  }
+
+  if (tab === "members") {
+    const { data, error } = await supabase
+      .from("user_profiles")
+      .select("user_id,account_role,display_name,created_at")
+      .order("created_at", { ascending: false })
+      .limit(100);
+    const rows = data ?? [];
+    content = (
+      <div className="mt-8">
+        <h2 className="font-display text-2xl">สมาชิก</h2>
+        <p className="mt-1 text-xs leading-6 text-muted">แสดงข้อมูลบัญชีที่จำเป็นต่อการดูแลเว็บไซต์ ไม่เปิดเผยอีเมล เบอร์โทร หรือข้อมูลลับของบัญชี</p>
+        {error && <p role="alert" className="mt-5 border border-alert/30 bg-white p-4 text-sm text-alert">โหลดข้อมูลสมาชิกไม่สำเร็จ</p>}
+        <div className="mt-5 overflow-x-auto border border-line bg-white">
+          <table className="w-full min-w-[520px] text-left text-sm">
+            <thead className="bg-offwhite text-xs text-muted"><tr><th className="p-3 font-normal">สมาชิก</th><th className="p-3 font-normal">ประเภทบัญชี</th><th className="p-3 font-normal">สมัครเมื่อ</th><th className="p-3 font-normal">รหัสย่อ</th></tr></thead>
+            <tbody>{rows.map((row) => <tr key={row.user_id} className="border-t border-line"><td className="p-3">{row.display_name ?? "สมาชิก LUXE MARKET"}</td><td className="p-3">{row.account_role === "admin" ? "ผู้ดูแล" : row.account_role === "seller" ? "ผู้ขาย" : "ผู้ซื้อ"}</td><td className="p-3 text-xs">{dateLabel(row.created_at)}</td><td className="p-3 font-mono text-xs text-muted">{row.user_id.slice(0, 8)}…</td></tr>)}</tbody>
+          </table>
+          {!error && rows.length === 0 && <p className="p-10 text-center text-sm text-muted">ยังไม่มีสมาชิกที่สร้างโปรไฟล์แล้ว</p>}
+        </div>
+      </div>
+    );
+  }
+
+  if (tab === "transactions") {
+    const { data, error } = await supabase
+      .from("verified_transactions")
+      .select("id,reference_id,product_id,buyer_id,seller_id,status,admin_review_status,admin_reviewed_at,created_at,expires_at,product:products(title,brand)")
+      .order("created_at", { ascending: false })
+      .limit(50);
+    const rows = (data ?? []) as unknown as {
+      id: string; reference_id: string; product_id: string; buyer_id: string; seller_id: string; status: string;
+      admin_review_status: string; admin_reviewed_at: string | null; created_at: string; expires_at: string;
+      product: { title: string; brand: string } | { title: string; brand: string }[] | null;
+    }[];
+    const ids = rows.map((row) => row.id);
+    const notesResult = ids.length
+      ? await supabase.from("admin_transaction_notes").select("id,transaction_id,note,created_at").in("transaction_id", ids).order("created_at", { ascending: false })
+      : { data: [], error: null };
+    const noteMap = new Map<string, { id: string; note: string; created_at: string }[]>();
+    for (const note of notesResult.data ?? []) {
+      const list = noteMap.get(note.transaction_id) ?? [];
+      list.push(note);
+      noteMap.set(note.transaction_id, list);
+    }
+    content = (
+      <div className="mt-8">
+        <h2 className="font-display text-2xl">รายการซื้อขาย</h2>
+        <p className="mt-1 text-xs leading-6 text-muted">สถานะตรวจสอบภายในแยกจากสถานะยืนยันระหว่างผู้ซื้อและผู้ขาย แอดมินไม่สามารถทำเครื่องหมายว่าชำระเงินแล้วแทนคู่ซื้อขาย</p>
+        {error && <p role="alert" className="mt-5 border border-alert/30 bg-white p-4 text-sm text-alert">โหลดรายการซื้อขายไม่สำเร็จ</p>}
+        <div className="mt-5 space-y-4">
+          {rows.map((row) => {
+            const product = relation(row.product);
+            const notes = noteMap.get(row.id) ?? [];
+            return (
+              <article key={row.id} className="border border-line bg-white p-4 sm:p-5">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p className="font-display text-xl">{product ? product.brand + " · " + product.title : row.product_id}</p>
+                    <p className="mt-1 text-xs text-muted">{row.reference_id} · {dateLabel(row.created_at)}</p>
+                  </div>
+                  <div className="text-right text-xs">
+                    <p>{statusLabels[row.status] ?? row.status}</p>
+                    <p className="mt-1 text-muted">ตรวจสอบภายใน: {statusLabels[row.admin_review_status] ?? row.admin_review_status}</p>
+                  </div>
+                </div>
+                <div className="mt-4 grid gap-3 sm:grid-cols-2 text-xs text-muted">
+                  <p>Buyer ID: {row.buyer_id.slice(0, 8)}…</p>
+                  <p>Seller ID: {row.seller_id.slice(0, 8)}…</p>
+                  <p>หมดอายุ: {dateLabel(row.expires_at)}</p>
+                  <p>ตรวจสอบล่าสุด: {dateLabel(row.admin_reviewed_at)}</p>
+                </div>
+                <form action={updateTransactionReviewStatus} className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-3">
+                  <input type="hidden" name="id" value={row.id} />
+                  <label htmlFor={`review-${row.id}`} className="text-xs text-muted">สถานะตรวจสอบ</label>
+                  <select id={`review-${row.id}`} name="reviewStatus" defaultValue={row.admin_review_status} className="min-h-10 border border-line bg-ivory px-3 text-sm">
+                    <option value="normal">ปกติ</option><option value="under_review">กำลังตรวจสอบ</option><option value="resolved">ตรวจสอบเสร็จแล้ว</option>
+                  </select>
+                  <button className="min-h-10 bg-ink px-4 py-2 text-xs text-ivory">บันทึก</button>
+                </form>
+                <div className="mt-4 border-t border-line pt-3">
+                  <h3 className="text-xs">บันทึกภายใน ({notes.length})</h3>
+                  {notes.slice(0, 3).map((note) => <p key={note.id} className="mt-2 bg-offwhite p-3 text-xs leading-6">{note.note}<span className="mt-1 block text-[10px] text-muted">{dateLabel(note.created_at)}</span></p>)}
+                  <form action={addTransactionNote} className="mt-3 grid gap-2">
+                    <input type="hidden" name="id" value={row.id} />
+                    <textarea name="note" required maxLength={1000} rows={2} placeholder="บันทึกการติดต่อหรือรายละเอียดที่ต้องติดตาม (เห็นเฉพาะแอดมิน)" className="w-full border border-line bg-ivory p-3 text-sm" />
+                    <button className="justify-self-start border border-line px-4 py-2 text-xs">เพิ่มบันทึก</button>
+                  </form>
+                </div>
+              </article>
+            );
+          })}
+          {!error && rows.length === 0 && <p className="border-y border-line py-12 text-center text-sm text-muted">ยังไม่มีรายการซื้อขายในระบบ</p>}
+        </div>
+      </div>
+    );
+  }
+
+  if (tab === "reports") {
+    const { data, error } = await supabase
+      .from("product_reports")
+      .select("id,product_id,reporter_user_id,reason,details,status,created_at,reviewed_at,product:products(title,brand)")
+      .order("created_at", { ascending: false })
+      .limit(100);
+    const rows = (data ?? []) as unknown as {
+      id: string; product_id: string; reporter_user_id: string; reason: string; details: string;
+      status: string; created_at: string; reviewed_at: string | null;
+      product: { title: string; brand: string } | { title: string; brand: string }[] | null;
+    }[];
+    content = (
+      <div className="mt-8">
+        <h2 className="font-display text-2xl">รายงานปัญหาจากสมาชิก</h2>
+        <p className="mt-1 text-xs text-muted">ติดตามและปิดเรื่องได้จากหน้านี้</p>
+        {error && <p role="alert" className="mt-5 border border-alert/30 bg-white p-4 text-sm text-alert">โหลดรายงานไม่สำเร็จ</p>}
+        <div className="mt-5 space-y-3">
+          {rows.map((row) => {
+            const product = relation(row.product);
+            return (
+              <article key={row.id} className="border border-line bg-white p-4 sm:p-5">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p className="font-display text-xl">{product ? product.brand + " · " + product.title : row.product_id}</p>
+                    <p className="mt-1 text-xs text-muted">{reportReasons[row.reason] ?? row.reason} · {dateLabel(row.created_at)}</p>
+                  </div>
+                  <span className="border border-line px-3 py-1 text-xs">{statusLabels[row.status] ?? row.status}</span>
+                </div>
+                <p className="mt-3 whitespace-pre-wrap bg-offwhite p-3 text-sm leading-7">{row.details || "ผู้ใช้ไม่ได้เพิ่มรายละเอียด"}</p>
+                <p className="mt-2 text-[11px] text-muted">ผู้รายงาน: {row.reporter_user_id.slice(0, 8)}… · สินค้า: {row.product_id}</p>
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
+                  <Link href={`/products/${encodeURIComponent(row.product_id)}`} className="text-xs underline underline-offset-4">เปิดประกาศสินค้า</Link>
+                  <form action={updateProductReportStatus} className="flex flex-wrap items-center gap-2">
+                    <input type="hidden" name="id" value={row.id} />
+                    <select name="status" defaultValue={row.status} className="min-h-10 border border-line bg-ivory px-3 text-xs">
+                      <option value="open">รายการใหม่</option><option value="in_review">กำลังตรวจสอบ</option><option value="resolved">ดำเนินการแล้ว</option><option value="dismissed">ยุติเรื่อง</option>
+                    </select>
+                    <button className="min-h-10 bg-ink px-4 py-2 text-xs text-ivory">บันทึก</button>
+                  </form>
+                </div>
+              </article>
+            );
+          })}
+          {!error && rows.length === 0 && <p className="border-y border-line py-12 text-center text-sm text-muted">ยังไม่มีรายงานปัญหา</p>}
+        </div>
+      </div>
+    );
+  }
+
+  if (tab === "activity") {
+    const { data, error } = await supabase
+      .from("admin_audit_logs")
+      .select("id,actor_user_id,action,target_type,target_id,summary,created_at")
+      .order("created_at", { ascending: false })
+      .limit(100);
+    const rows = data ?? [];
+    content = (
+      <div className="mt-8">
+        <h2 className="font-display text-2xl">ประวัติการทำงานของแอดมิน</h2>
+        <p className="mt-1 text-xs leading-6 text-muted">เก็บเฉพาะการดำเนินการผ่านเครื่องมือ Admin ในเว็บไซต์</p>
+        {error && <p role="alert" className="mt-5 border border-alert/30 bg-white p-4 text-sm text-alert">โหลดประวัติไม่สำเร็จ</p>}
+        <div className="mt-5 divide-y divide-line border-y border-line bg-white">
+          {rows.map((row) => <article key={row.id} className="py-4"><p className="text-sm">{row.summary}</p><p className="mt-1 text-[11px] text-muted">{row.action} · {row.target_type} · {row.target_id} · {dateLabel(row.created_at)}</p></article>)}
+          {!error && rows.length === 0 && <p className="py-12 text-center text-sm text-muted">ยังไม่มีประวัติการทำงาน</p>}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-10 sm:py-14">
@@ -85,79 +410,15 @@ export default async function AdminDashboardPage() {
         <div>
           <p className="text-[10px] tracking-[0.28em] text-muted">LUXE MARKET / ADMIN WORKSPACE</p>
           <h1 className="mt-3 font-display text-4xl sm:text-5xl">แผงควบคุมผู้ดูแล</h1>
-          <p className="mt-2 text-sm text-muted">
-            {displayName ? "สวัสดี " + displayName : "ยินดีต้อนรับ"} · จัดการภาพรวมเว็บไซต์จากบัญชีผู้ดูแล
-          </p>
+          <p className="mt-2 text-sm text-muted">{displayName ? "สวัสดี " + displayName : "ยินดีต้อนรับ"} · จัดการงานหลังบ้านจากเว็บไซต์ได้ที่นี่</p>
         </div>
-        <Link href="/" className="border border-line px-4 py-3 text-xs transition hover:bg-white">
-          กลับไปหน้าเว็บไซต์ ↗
-        </Link>
+        <Link href="/" className="border border-line px-4 py-3 text-xs transition hover:bg-white">กลับไปหน้าเว็บไซต์ ↗</Link>
       </div>
-
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="font-display text-2xl">ภาพรวมเว็บไซต์</h2>
-          <p className="mt-1 text-xs text-muted">ข้อมูลสรุปจาก Supabase · อัปเดตเมื่อเปิดหน้านี้</p>
-        </div>
-        <Link href="/admin/analytics" className="bg-ink px-5 py-3 text-xs text-ivory transition hover:bg-charcoal">
-          ดูสถิติทั้งหมด
-        </Link>
-      </div>
-
-      {error ? (
-        <p role="status" className="mt-5 border border-alert/30 bg-white p-4 text-sm text-alert">
-          ยังโหลดสถิติไม่ได้ แต่การตรวจสิทธิ์ผู้ดูแลผ่านแล้ว กรุณาลองใหม่อีกครั้ง
-        </p>
-      ) : (
-        <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {metrics.map((metric) => (
-            <article key={metric.label} className="border border-line bg-white p-4 sm:p-6">
-              <p className="font-display text-3xl sm:text-4xl">{metric.value}</p>
-              <h3 className="mt-3 text-sm">{metric.label}</h3>
-              <p className="mt-1 text-[11px] leading-5 text-muted">{metric.note}</p>
-            </article>
-          ))}
-        </div>
+      <AdminTabs active={tab} />
+      {params.message && messages[params.message] && (
+        <p role="status" className="mt-5 border border-line bg-white p-4 text-sm">{messages[params.message]}</p>
       )}
-
-      <div className="mt-12">
-        <div>
-          <h2 className="font-display text-2xl">เครื่องมือผู้ดูแล</h2>
-          <p className="mt-1 text-xs leading-6 text-muted">
-            เปิดใช้งานเฉพาะส่วนที่มีระบบและสิทธิ์ Backend รองรับแล้ว เพื่อไม่ให้การจัดการข้อมูลผิดพลาด
-          </p>
-        </div>
-        <div className="mt-5 grid gap-3 md:grid-cols-2">
-          {modules.map((module) => (
-            <article key={module.title} className="flex flex-col justify-between gap-4 border border-line bg-white p-5 sm:p-6">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <h3 className="font-display text-xl sm:text-2xl">{module.title}</h3>
-                <span className={module.active
-                  ? "border border-verified/30 bg-verified/5 px-2 py-1 text-[10px] text-verified"
-                  : "border border-line px-2 py-1 text-[10px] text-muted"}>
-                  {module.status}
-                </span>
-              </div>
-              <p className="text-sm leading-7 text-muted">{module.description}</p>
-              {module.href ? (
-                <Link href={module.href} className="self-start text-xs underline underline-offset-4">
-                  เปิดเครื่องมือ ↗
-                </Link>
-              ) : (
-                <span className="self-start text-xs text-muted">ยังไม่มีการดำเนินการในระบบ</span>
-              )}
-            </article>
-          ))}
-        </div>
-      </div>
-
-      <aside className="mt-10 border-l-2 border-gold bg-white/70 px-5 py-4">
-        <h2 className="text-sm">ความปลอดภัยของ Admin</h2>
-        <p className="mt-2 text-xs leading-6 text-muted">
-          หน้านี้ตรวจสิทธิ์จาก user_profiles.account_role ฝั่งเซิร์ฟเวอร์ และอ่านสถิติผ่านฟังก์ชันที่ตรวจ admin ซ้ำในฐานข้อมูล
-          เครื่องมือจัดการสินค้า สมาชิก และธุรกรรมจะยังไม่เปิดจนกว่าจะเพิ่มนโยบาย RLS และ Server Actions ที่จำกัดสิทธิ์อย่างเหมาะสม
-        </p>
-      </aside>
+      {content}
     </section>
   );
 }
