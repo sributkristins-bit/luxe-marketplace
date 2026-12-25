@@ -66,6 +66,13 @@ export default async function ProductPage({
           ) : (
             <ProductArt category={product.category} label={product.title} />
           )}
+          {product.additionalImageUrls && product.additionalImageUrls.length > 0 && (
+            <div className="mt-3 grid grid-cols-2 gap-3">
+              {product.additionalImageUrls.map((url, index) => (
+                <img key={url} src={url} alt={`ภาพรายละเอียดและตำหนิสินค้า ${index + 1}`} className="aspect-square w-full bg-white object-contain p-2" loading="lazy" />
+              ))}
+            </div>
+          )}
         </div>
 
         <div>
@@ -91,6 +98,14 @@ export default async function ProductPage({
               </div>
             ))}
           </dl>
+
+          {product.conditionNotes && (
+            <section className="mt-6 border-l-2 border-[#a8c52c] bg-offwhite p-4 sm:p-5">
+              <h2 className="text-sm font-bold">รายละเอียดสภาพและตำหนิจากผู้ขาย</h2>
+              <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-7 text-muted">{product.conditionNotes}</p>
+            </section>
+          )}
+          <p className="mt-3 text-[10px] leading-5 text-muted">ภาพและคำอธิบายสภาพมาจากผู้ขาย โปรดตรวจสอบรูปทุกมุมและสอบถามตำหนิเพิ่มเติมก่อนตัดสินใจ</p>
 
           {message && transactionMessages[message] && (
             <p role="status" className="mt-4 border border-line p-3 text-sm">
