@@ -3,10 +3,16 @@ import type { Category, Product, Seller } from "@/types";
 
 export const categories: Category[] = [
   { slug: "bags", nameTh: "กระเป๋า", nameEn: "Bags" },
-  { slug: "watches", nameTh: "นาฬิกา", nameEn: "Watches" },
-  { slug: "jewelry", nameTh: "เครื่องประดับ", nameEn: "Jewelry" },
-  { slug: "shoes", nameTh: "รองเท้า", nameEn: "Shoes" },
+  { slug: "small-leather-goods", nameTh: "กระเป๋าสตางค์และเครื่องหนังชิ้นเล็ก", nameEn: "Small Leather Goods" },
   { slug: "clothing", nameTh: "เสื้อผ้า", nameEn: "Clothing" },
+  { slug: "shoes", nameTh: "รองเท้า", nameEn: "Shoes" },
+  { slug: "watches", nameTh: "นาฬิกา", nameEn: "Watches" },
+  { slug: "jewelry", nameTh: "เครื่องประดับและจิวเวลรี", nameEn: "Jewelry" },
+  { slug: "accessories", nameTh: "แอ็กเซสซอรี", nameEn: "Accessories" },
+  { slug: "eyewear", nameTh: "แว่นตา", nameEn: "Eyewear" },
+  { slug: "travel", nameTh: "กระเป๋าเดินทางและท่องเที่ยว", nameEn: "Travel & Luggage" },
+  { slug: "home-lifestyle", nameTh: "ของแต่งบ้านและไลฟ์สไตล์", nameEn: "Home & Lifestyle" },
+  { slug: "collectibles", nameTh: "ของสะสมและไอเท็มหายาก", nameEn: "Collectibles" },
 ];
 
 export const sellers: Seller[] = [

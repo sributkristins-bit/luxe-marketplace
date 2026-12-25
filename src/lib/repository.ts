@@ -71,7 +71,14 @@ export async function getCategories(): Promise<Category[]> {
   if (!supabase) return categories;
   const { data, error } = await supabase.from("categories").select("*").order("sort_order");
   if (error) return fail(error.message);
-  return data.map((row: { slug: CategorySlug; name_th: string; name_en: string }) => ({ slug: row.slug, nameTh: row.name_th, nameEn: row.name_en }));
+  // Keep category navigation available on a fresh or not-yet-seeded staging database.
+  const databaseCategories = data ?? [];
+  if (databaseCategories.length === 0) return categories;
+  return databaseCategories.map((row: { slug: CategorySlug; name_th: string; name_en: string }) => ({
+    slug: row.slug,
+    nameTh: row.name_th,
+    nameEn: row.name_en,
+  }));
 }
 
 export async function getAllProducts(): Promise<ProductWithSeller[]> {

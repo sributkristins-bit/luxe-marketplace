@@ -21,6 +21,26 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
     <section className="mx-auto w-full max-w-6xl px-3 py-8 sm:px-6 sm:py-12">
       <h1 className="font-display text-3xl sm:text-4xl">สินค้าทั้งหมด</h1>
 
+      <nav aria-label="เลือกหมวดหมู่สินค้า" className="mt-5 flex gap-2 overflow-x-auto pb-2">
+        <Link
+          href="/products"
+          aria-current={!filters.category ? "page" : undefined}
+          className={`shrink-0 border px-4 py-2 text-xs transition ${!filters.category ? "border-black bg-black text-white" : "border-line bg-white hover:border-black"}`}
+        >
+          ทั้งหมด
+        </Link>
+        {categories.map((category) => (
+          <Link
+            key={category.slug}
+            href={`/products?category=${encodeURIComponent(category.slug)}`}
+            aria-current={filters.category === category.slug ? "page" : undefined}
+            className={`shrink-0 border px-4 py-2 text-xs transition ${filters.category === category.slug ? "border-black bg-black text-white" : "border-line bg-white hover:border-black"}`}
+          >
+            {category.nameTh}
+          </Link>
+        ))}
+      </nav>
+
       {/* ฟอร์มแบบ GET: ตัวกรองอยู่ใน URL จึงแชร์ลิงก์ได้ */}
       <form key={JSON.stringify(filters)} action="/products" className="mt-6 grid grid-cols-1 gap-3 border-y border-line py-5 text-xs text-muted sm:grid-cols-2 sm:gap-4 sm:py-6 md:grid-cols-4">
         <label className="col-span-2">

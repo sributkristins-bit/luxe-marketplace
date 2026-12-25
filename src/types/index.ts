@@ -1,5 +1,16 @@
 // โครงสร้างข้อมูลกลาง ออกแบบให้ตรงกับตารางใน Supabase ในอนาคต
-export type CategorySlug = "bags" | "watches" | "jewelry" | "shoes" | "clothing";
+export type CategorySlug =
+  | "bags"
+  | "small-leather-goods"
+  | "clothing"
+  | "shoes"
+  | "watches"
+  | "jewelry"
+  | "accessories"
+  | "eyewear"
+  | "travel"
+  | "home-lifestyle"
+  | "collectibles";
 
 export type Condition = "new" | "excellent" | "very_good" | "good";
 
