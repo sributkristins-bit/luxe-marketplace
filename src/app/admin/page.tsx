@@ -469,7 +469,7 @@ export default async function AdminDashboardPage({
         </div>
         <Link href="/" className="border border-line px-4 py-3 text-xs transition hover:bg-white">กลับไปหน้าเว็บไซต์ ↗</Link>
       </div>
-      <AdminTabs active={tab} counts={{ products: pendingCount, members: memberCount, transactions: reviewCount, reports: reportCount }} />
+      <AdminTabs active={tab} counts={{ products: pendingCount, transactions: reviewCount, reports: reportCount }} />
       {params.message && messages[params.message] && (
         <p role="status" className="mt-5 border border-line bg-white p-4 text-sm">{messages[params.message]}</p>
       )}
