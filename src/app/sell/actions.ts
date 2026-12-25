@@ -47,7 +47,10 @@ export async function createListing(form: FormData) {
   const brand = text("brand");
   const price = Number(text("price"));
   const image = form.get("image");
+  const conditionNotes = text("conditionNotes").slice(0, 1000);
+  const detailFiles = form.getAll("detailImages").filter((file): file is File => file instanceof File && file.size > 0);
 
+  if (detailFiles.length > 4 || detailFiles.some((file) => !extensions[file.type] || file.size > 5 * 1024 * 1024)) redirect("/sell?message=image");
   if (title.length < 3 || title.length > 120 || !brand || brand.length > 60 ||
       !Number.isInteger(price) || price <= 0 || price > 100000000) {
     redirect("/sell?message=invalid");
@@ -62,6 +65,14 @@ export async function createListing(form: FormData) {
   });
   if (upload.error) redirect("/sell?message=upload");
 
+  const additionalPaths: string[] = [];
+  for (const file of detailFiles) {
+    const detailPath = `${userId}/${randomUUID()}.${extensions[file.type]}`;
+    const detailUpload = await supabase.storage.from("product-images").upload(detailPath, file, { contentType: file.type });
+    if (detailUpload.error) redirect("/sell?message=upload");
+    additionalPaths.push(detailPath);
+  }
+
   const { error } = await supabase.from("products").insert({
     title,
     brand,
@@ -70,6 +81,8 @@ export async function createListing(form: FormData) {
     price_thb: price,
     seller_id: userId,
     image_path: path,
+    condition_notes: conditionNotes,
+    additional_image_paths: additionalPaths,
   });
 
   if (error) {
@@ -96,19 +109,40 @@ export async function updateListing(id: string, form: FormData) {
   const brand = text("brand");
   const price = Number(text("price"));
   const image = form.get("image");
+  const conditionNotes = text("conditionNotes").slice(0, 1000);
+  const detailFiles = form.getAll("detailImages").filter((file): file is File => file instanceof File && file.size > 0);
+  if (detailFiles.length > 4 || detailFiles.some((file) => !extensions[file.type] || file.size > 5 * 1024 * 1024)) redirect(`${back}?message=image`);
 
   if (title.length < 3 || title.length > 120 || !brand || brand.length > 60 ||
       !Number.isInteger(price) || price <= 0 || price > 100000000) {
     redirect(`${back}?message=invalid`);
   }
 
-  const changes: Record<string, string | number> = {
+  const { data: existingItem, error: existingError } = await supabase.from("products")
+    .select("additional_image_paths").eq("id", id).eq("seller_id", userId).maybeSingle();
+  if (existingError || !existingItem) redirect(`${back}?message=failed`);
+  const existingPaths = (existingItem.additional_image_paths ?? []) as string[];
+  if (existingPaths.length + detailFiles.length > 4) redirect(`${back}?message=image_limit`);
+
+  const changes: Record<string, string | number | string[]> = {
     title,
     brand,
     category_slug: text("category"),
     condition: text("condition"),
     price_thb: price,
+    condition_notes: conditionNotes,
   };
+
+  if (detailFiles.length) {
+    const additionalPaths = [...existingPaths];
+    for (const file of detailFiles) {
+      const detailPath = `${userId}/${randomUUID()}.${extensions[file.type]}`;
+      const detailUpload = await supabase.storage.from("product-images").upload(detailPath, file, { contentType: file.type });
+      if (detailUpload.error) redirect(`${back}?message=upload`);
+      additionalPaths.push(detailPath);
+    }
+    changes.additional_image_paths = additionalPaths;
+  }
 
   if (image instanceof File && image.size > 0) {
     if (!extensions[image.type] || image.size > 5 * 1024 * 1024) redirect(`${back}?message=image`);
