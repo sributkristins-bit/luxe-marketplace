@@ -1,0 +1,16 @@
+node_modules/
+.next/
+out/
+.vercel/
+.env
+.env.*
+!.env.example
+!.env.template
+*.backup
+*.bak
+.DS_Store
+supabase/.temp/
+
+# Local generated files
+*.tsbuildinfo
+supabase/.branches/
