@@ -23,23 +23,31 @@ export default async function ForgotPasswordPage({
           ส่งคำขอแล้ว กรุณาตรวจสอบกล่องจดหมายและโฟลเดอร์จดหมายขยะ
         </p>
       )}
+      {message === "rate_limited" && (
+        <p role="alert" className="mt-5 border border-line bg-offwhite p-4 text-sm leading-6">
+          โควต้าส่งอีเมลของ Supabase สำหรับโปรเจกต์นี้เต็มแล้ว ระบบจำกัดจำนวนอีเมลรวมต่อชั่วโมง
+          กรุณารอให้โควต้ารอบถัดไป หรือให้เจ้าของโปรเจกต์ตั้งค่า SMTP ของตนเอง
+        </p>
+      )}
       {message === "failed" && (
         <p role="alert" className="mt-5 border border-line bg-offwhite p-4 text-sm leading-6">
-          ส่งลิงก์ไม่สำเร็จ กรุณาลองใหม่ภายหลัง หรือยืนยันอีเมลก่อนหากบัญชียังไม่ผ่านการยืนยัน
+          ส่งลิงก์ไม่สำเร็จ กรุณาตรวจสอบการตั้งค่าอีเมลของระบบ
         </p>
       )}
       {message === "invalid" && <p role="alert" className="mt-5 text-sm">กรุณากรอกอีเมลให้ถูกต้อง</p>}
       {message === "config" && <p role="alert" className="mt-5 text-sm">ระบบสมาชิกยังไม่ได้ตั้งค่า กรุณาติดต่อผู้ดูแล</p>}
 
-      <form action={sendPasswordReset} className="mt-7 grid gap-4 border border-line bg-offwhite p-5 sm:p-7">
-        <label className="text-sm">
-          อีเมล
-          <input name="email" type="email" required autoComplete="email" className={field} />
-        </label>
-        <button className="min-h-12 bg-ink px-5 py-3 text-sm text-ivory">
-          ส่งลิงก์ตั้งรหัสผ่านใหม่
-        </button>
-      </form>
+      {message !== "rate_limited" && (
+        <form action={sendPasswordReset} className="mt-7 grid gap-4 border border-line bg-offwhite p-5 sm:p-7">
+          <label className="text-sm">
+            อีเมล
+            <input name="email" type="email" required autoComplete="email" className={field} />
+          </label>
+          <button className="min-h-12 bg-ink px-5 py-3 text-sm text-ivory">
+            ส่งลิงก์ตั้งรหัสผ่านใหม่
+          </button>
+        </form>
+      )}
 
       <p className="mt-7 text-sm text-muted">
         ยังไม่ได้ยืนยันอีเมล?{" "}
