@@ -20,15 +20,15 @@ export async function Header() {
   return (
     <header className="border-b-2 border-black bg-[#faf9f6] text-black">
       <div className="flex items-center justify-between gap-3 bg-[#d6ff3f] px-4 py-2 text-[9px] font-black tracking-[0.2em] sm:px-6 sm:text-[10px]"><span>PRE-LOVED IS THE NEW LUXE ✳</span><span className="hidden sm:inline">FIND IT. LOVE IT. PASS IT ON. ↗</span></div>
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
-        <Link href="/" className="whitespace-nowrap text-xl font-black tracking-[-0.08em] sm:text-2xl">LUXE<span className="text-[#8aa51e]">.</span>MARKET</Link>
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-3 py-3 sm:gap-4 sm:px-6 sm:py-4 lg:px-8">
+        <Link href="/" className="whitespace-nowrap text-[1.15rem] font-black tracking-[-0.08em] sm:text-2xl">LUXE<span className="text-[#8aa51e]">.</span>MARKET</Link>
         <nav aria-label="เมนูหลัก" className="hidden flex-wrap items-center gap-x-5 gap-y-2 text-[10px] font-bold tracking-[0.12em] xl:flex">
           {visibleLinks.map((link) => <Link key={link.href} href={link.href} className="transition hover:text-[#8aa51e]">{link.label}</Link>)}
         </nav>
-        <details className="relative xl:hidden">
-          <summary className="cursor-pointer list-none border-2 border-black px-3 py-2 text-xs font-black">MENU +</summary>
-          <nav aria-label="เมนูมือถือ" className="absolute right-0 z-20 mt-3 flex w-52 flex-col border-2 border-black bg-[#faf9f6] p-2 text-xs font-bold shadow-xl">
-            {visibleLinks.map((link) => <Link key={link.href} href={link.href} className="px-3 py-3 transition hover:bg-[#d6ff3f]">{link.label} ↗</Link>)}
+        <details className="relative z-50 shrink-0 xl:hidden">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center border-2 border-black px-3 py-2 text-xs font-black">MENU +</summary>
+          <nav aria-label="เมนูมือถือ" className="absolute right-0 z-50 mt-2 flex max-h-[min(72dvh,34rem)] w-[min(18rem,calc(100vw-1.5rem))] flex-col overflow-y-auto overscroll-contain border-2 border-black bg-[#faf9f6] p-2 text-xs font-bold shadow-xl">
+            {visibleLinks.map((link) => <Link key={link.href} href={link.href} className="flex min-h-11 items-center px-3 py-3 transition hover:bg-[#d6ff3f]">{link.label} ↗</Link>)}
           </nav>
         </details>
       </div>
