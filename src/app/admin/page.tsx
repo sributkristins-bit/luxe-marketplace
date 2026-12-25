@@ -518,16 +518,26 @@ export default async function AdminDashboardPage({
   }
 
   if (tab === "activity") {
-    const { data, error } = await supabase
+    let activityQuery = supabase
       .from("admin_audit_logs")
       .select("id,actor_user_id,action,target_type,target_id,summary,created_at")
       .order("created_at", { ascending: false })
       .limit(100);
+    if (search) {
+      activityQuery = activityQuery.or(`summary.ilike.%${search}%,action.ilike.%${search}%,target_type.ilike.%${search}%,target_id.ilike.%${search}%`);
+    }
+    const { data, error } = await activityQuery;
     const rows = data ?? [];
     content = (
       <div className="mt-8">
         <h2 className="font-display text-2xl">ประวัติการทำงานของแอดมิน</h2>
-        <p className="mt-1 text-xs leading-6 text-muted">เก็บเฉพาะการดำเนินการผ่านเครื่องมือ Admin ในเว็บไซต์</p>
+        <p className="mt-1 text-xs leading-6 text-muted">เก็บเฉพาะการดำเนินการผ่านเครื่องมือ Admin ในเว็บไซต์ · แสดง 100 รายการล่าสุด</p>
+        <form method="get" action="/admin" className="mt-4 flex flex-col gap-2 border border-line bg-white p-3 sm:flex-row">
+          <input type="hidden" name="tab" value="activity" />
+          <input name="q" defaultValue={search} placeholder="ค้นหาการทำงาน ชื่อการกระทำ หรือรหัสรายการ" className="min-h-11 min-w-0 flex-1 bg-ivory px-3 text-sm outline-none" />
+          <button className="min-h-11 bg-ink px-5 text-xs text-ivory">ค้นหา</button>
+          {search && <Link href="/admin?tab=activity" className="self-center px-2 text-xs underline">ล้างคำค้น</Link>}
+        </form>
         {error && <p role="alert" className="mt-5 border border-alert/30 bg-white p-4 text-sm text-alert">โหลดประวัติไม่สำเร็จ</p>}
         <div className="mt-5 divide-y divide-line border-y border-line bg-white">
           {rows.map((row) => <article key={row.id} className="py-4"><p className="text-sm">{row.summary}</p><p className="mt-1 text-[11px] text-muted">{row.action} · {row.target_type} · {row.target_id} · {dateLabel(row.created_at)}</p></article>)}
