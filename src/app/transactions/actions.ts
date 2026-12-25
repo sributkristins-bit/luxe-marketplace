@@ -76,3 +76,41 @@ export async function cancelTransaction(form: FormData) {
   revalidatePath("/products");
   redirect("/transactions?message=cancelled");
 }
+
+
+export async function submitSellerReview(form: FormData) {
+  const transactionId = String(form.get("transactionId") ?? "");
+  const rating = Number(form.get("rating"));
+  const comment = String(form.get("comment") ?? "").trim().slice(0, 500);
+  if (!/^[0-9a-f-]{36}$/i.test(transactionId) || !Number.isInteger(rating) || rating < 1 || rating > 5) {
+    redirect("/transactions?message=review_failed");
+  }
+
+  const supabase = await createAuthClient();
+  if (!supabase) redirect("/login?message=config");
+  const { data: auth } = await supabase.auth.getClaims();
+  const userId = auth?.claims?.sub;
+  if (typeof userId !== "string") redirect("/login");
+
+  const { data: transaction, error: transactionError } = await supabase
+    .from("verified_transactions")
+    .select("id,buyer_id,seller_id,status")
+    .eq("id", transactionId)
+    .maybeSingle();
+  if (transactionError || !transaction || transaction.buyer_id !== userId || transaction.status !== "verified") {
+    redirect("/transactions?message=review_failed");
+  }
+
+  const { error } = await supabase.from("seller_reviews").insert({
+    transaction_id: transactionId,
+    seller_id: transaction.seller_id,
+    author_user_id: userId,
+    rating,
+    comment,
+  });
+  if (error) redirect("/transactions?message=review_failed");
+
+  revalidatePath("/transactions");
+  revalidatePath(`/sellers/${transaction.seller_id}`);
+  redirect("/transactions?message=review_added");
+}
