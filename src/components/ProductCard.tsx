@@ -74,7 +74,7 @@ export function ProductCard({ product }: { product: ProductWithSeller }) {
                   setImageQuality(Math.max(image.naturalWidth, image.naturalHeight) >= 900 ? "clear" : "basic");
                 }}
                 onError={() => setImageQuality("failed")}
-                className="h-full w-full object-contain transition-transform duration-300 ease-out"
+                className={imageQuality === "clear" ? "h-full w-full object-contain transition-transform duration-300 ease-out" : "max-h-full max-w-full object-contain transition-transform duration-300 ease-out"}
               />
             ) : (
               <ProductArt category={product.category} label={product.title} />
