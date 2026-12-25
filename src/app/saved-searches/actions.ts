@@ -14,7 +14,8 @@ export async function saveSearch(form: FormData) {
   const read = (key: string) => String(form.get(key) ?? "").trim();
   const query = read("q").slice(0, 120);
   const brandInput = read("brand").slice(0, 80);
-  const brand = brandInput && brandInput !== "__other__" ? brandInput : null;
+  if (brandInput === "__other__") redirect("/products?message=search_other_brand");
+  const brand = brandInput || null;
   const category = read("category") || null;
   const condition = read("condition") || null;
   const minRaw = read("min"), maxRaw = read("max");
