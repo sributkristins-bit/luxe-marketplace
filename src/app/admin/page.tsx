@@ -189,15 +189,23 @@ export default async function AdminDashboardPage({
       : null;
     let query = supabase
       .from("products")
-      .select("id,title,brand,price_thb,status,availability,listed_at,seller:sellers(display_name)")
+      .select("id,title,brand,category_slug,condition,price_thb,status,availability,listed_at,image_url,image_path,seller:sellers(display_name)")
       .order("listed_at", { ascending: false })
       .limit(100);
     if (statusFilter) query = query.eq("status", statusFilter);
     const { data, error } = await query;
     const rows = (data ?? []) as unknown as {
-      id: string; title: string; brand: string; price_thb: number; status: string;
-      availability: string; listed_at: string; seller: { display_name: string } | { display_name: string }[] | null;
+      id: string; title: string; brand: string; category_slug: string; condition: string;
+      price_thb: number; status: string; availability: string; listed_at: string;
+      image_url: string | null; image_path: string | null;
+      seller: { display_name: string } | { display_name: string }[] | null;
     }[];
+    const conditionLabels: Record<string, string> = {
+      new: "ของใหม่",
+      excellent: "สภาพดีเยี่ยม",
+      very_good: "สภาพดีมาก",
+      good: "สภาพดี",
+    };
 
     content = (
       <div className="mt-8">
@@ -214,27 +222,45 @@ export default async function AdminDashboardPage({
         <div className="mt-5 space-y-3">
           {rows.map((row) => {
             const seller = relation(row.seller);
+            const imageUrl = row.image_url ?? (row.image_path
+              ? supabase.storage.from("product-images").getPublicUrl(row.image_path).data.publicUrl
+              : null);
             return (
               <article key={row.id} className="border border-line bg-white p-4 sm:p-5">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="font-display text-xl">{row.brand} · {row.title}</p>
-                    <p className="mt-1 text-xs text-muted">ผู้ขาย: {seller?.display_name ?? "ไม่ระบุ"} · {dateLabel(row.listed_at)}</p>
-                    <p className="mt-2 text-sm">{Number(row.price_thb).toLocaleString("th-TH")} บาท <span className="ml-2 text-xs text-muted">สถานะสินค้า: {statusLabels[row.availability] ?? row.availability}</span></p>
+                <div className="flex flex-col gap-4 sm:flex-row">
+                  <div className="flex h-32 w-full shrink-0 items-center justify-center bg-offwhite sm:w-32">
+                    {imageUrl
+                      ? <img src={imageUrl} alt={row.title} loading="lazy" className="h-full w-full object-contain p-2" />
+                      : <span className="text-xs text-muted">ไม่มีรูปสินค้า</span>}
                   </div>
-                  <span className="border border-line px-3 py-1 text-xs">{statusLabels[row.status] ?? row.status}</span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="font-display text-xl">{row.brand} · {row.title}</p>
+                        <p className="mt-1 text-xs text-muted">ผู้ขาย: {seller?.display_name ?? "ไม่ระบุ"} · {dateLabel(row.listed_at)}</p>
+                      </div>
+                      <span className="border border-line px-3 py-1 text-xs">{statusLabels[row.status] ?? row.status}</span>
+                    </div>
+                    <p className="mt-3 text-sm">{Number(row.price_thb).toLocaleString("th-TH")} บาท</p>
+                    <p className="mt-1 text-xs leading-6 text-muted">
+                      หมวดหมู่: {row.category_slug} · สภาพ: {conditionLabels[row.condition] ?? row.condition}
+                    </p>
+                    <p className="mt-1 text-xs text-muted">สถานะการขาย: {statusLabels[row.availability] ?? row.availability}</p>
+                  </div>
                 </div>
                 {row.status !== "sold" && (
                   <form action={updateProductStatus} className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-3">
                     <input type="hidden" name="id" value={row.id} />
-                    <label className="text-xs text-muted" htmlFor={`product-status-${row.id}`}>เปลี่ยนสถานะ</label>
+                    <label className="text-xs text-muted" htmlFor={`product-status-${row.id}`}>เปลี่ยนสถานะประกาศ</label>
                     <select id={`product-status-${row.id}`} name="status" defaultValue={row.status} className="min-h-10 border border-line bg-ivory px-3 text-sm">
                       <option value="pending">รอตรวจสอบ</option>
                       <option value="active">เผยแพร่</option>
                       <option value="hidden">ซ่อนประกาศ</option>
                     </select>
                     <button className="min-h-10 bg-ink px-4 py-2 text-xs text-ivory">บันทึก</button>
-                    <Link href={`/products/${encodeURIComponent(row.id)}`} className="text-xs underline underline-offset-4">ดูหน้าสินค้า</Link>
+                    {row.status === "active" && (
+                      <Link href={`/products/${encodeURIComponent(row.id)}`} className="text-xs underline underline-offset-4">ดูหน้าสินค้าสาธารณะ</Link>
+                    )}
                   </form>
                 )}
               </article>
