@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { updateListing } from "../actions";
 import { BrandSelect } from "@/components/BrandSelect";
 import { ImageInput } from "@/components/ImageInput";
+import { ConditionGuide } from "@/components/ConditionGuide";
 import { createAuthClient } from "@/lib/auth";
 import { conditionLabel } from "@/lib/format";
 import { getCategories } from "@/lib/repository";
@@ -10,6 +11,7 @@ import { getCategories } from "@/lib/repository";
 const messages: Record<string, string> = {
   invalid: "ข้อมูลไม่ครบหรือไม่ถูกต้อง ตรวจอีกครั้ง",
   image: "รูปต้องเป็น JPG, PNG หรือ WEBP และไม่เกิน 5 MB",
+  image_limit: "ภาพรายละเอียดรวมได้ไม่เกิน 4 ภาพต่อสินค้า",
   upload: "อัปโหลดรูปไม่สำเร็จ (อัปโหลดได้สูงสุด 30 รูปต่อบัญชี)",
   failed: "บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง",
 };
@@ -28,7 +30,7 @@ export default async function EditPage({ params, searchParams }: {
 
   const [categories, { data: item }] = await Promise.all([
     getCategories(),
-    supabase.from("products").select("title, brand, price_thb, category_slug, condition").eq("id", id).eq("seller_id", userId).maybeSingle(),
+    supabase.from("products").select("title, brand, price_thb, category_slug, condition, condition_notes, additional_image_paths").eq("id", id).eq("seller_id", userId).maybeSingle(),
   ]);
   if (!item) notFound();
 
