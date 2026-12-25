@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ProductArt } from "@/components/ProductArt";
+import { WishlistButton } from "@/components/WishlistButton";
 import { availabilityLabel, conditionLabel, formatThb } from "@/lib/format";
 import type { ProductWithSeller } from "@/types";
 
@@ -81,6 +82,7 @@ export function ProductCard({ product }: { product: ProductWithSeller }) {
             )}
           </div>
           <span className="pointer-events-none absolute left-3 top-3 z-[2] bg-[#d6ff3f] px-2 py-1 text-[9px] font-black tracking-wider text-black">PRE-LOVED</span>
+          <WishlistButton productId={product.id} />
           {product.availability && product.availability !== "available" && <span className="pointer-events-none absolute bottom-3 left-3 z-[2] bg-black px-3 py-1 text-[10px] font-bold text-white">{availabilityLabel[product.availability]}</span>}
           <button
             type="button"
