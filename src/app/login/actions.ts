@@ -36,11 +36,12 @@ export async function signIn(form: FormData) {
   const { data, error } = await supabase.auth.signInWithPassword(read(form));
   if (error || !data.user) redirect("/login?message=login_failed");
 
-  // ซ่อม Profile สำหรับบัญชีเดิมที่เคยสมัครแต่ยังไม่มีข้อมูล Marketplace
-  const { error: profileError } = await ensureProfile(supabase, data.user);
+  // Repair a missing Marketplace profile without overwriting an existing Admin role.
+  const { data: accountRole, error: profileError } = await ensureProfile(supabase, data.user);
   if (profileError) redirect("/login?message=profile_failed");
 
-  redirect(data.user.user_metadata?.account_role === "seller" ? "/sell" : "/products");
+  if (accountRole === "admin") redirect("/admin");
+  redirect(accountRole === "seller" ? "/sell" : "/products");
 }
 
 export async function signUp(form: FormData) {
