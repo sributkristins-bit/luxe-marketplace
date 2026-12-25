@@ -13,7 +13,8 @@ function resultUrl(item: SavedSearch) {
   if (item.condition) params.set("condition", item.condition);
   if (item.min_price !== null) params.set("min", String(item.min_price));
   if (item.max_price !== null) params.set("max", String(item.max_price));
-  return `/products${params.size ? `?${params.toString()}` : ""}`;
+  const query = params.toString();
+  return `/products${query ? `?${query}` : ""}`;
 }
 
 export default async function SavedSearchesPage({ searchParams }: { searchParams:Promise<{message?:string}> }) {
