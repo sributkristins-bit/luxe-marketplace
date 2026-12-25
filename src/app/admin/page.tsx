@@ -1,8 +1,10 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { getAdminContext } from "@/lib/admin";
 import {
   addTransactionNote,
+  updateMemberRole,
   updateProductReportStatus,
   updateProductStatus,
   updateTransactionReviewStatus,
@@ -28,6 +30,12 @@ const messages: Record<string, string> = {
   saved_audit_warning: "บันทึกข้อมูลแล้ว แต่บันทึกประวัติการทำงานไม่สำเร็จ กรุณาตรวจสอบ",
   sold_cannot_publish: "สินค้าที่ทำเครื่องหมายว่าขายแล้วไม่สามารถนำกลับมาเผยแพร่จากหน้านี้ได้",
   action_failed: "ดำเนินการไม่สำเร็จหรือรายการถูกเปลี่ยนแปลงแล้ว กรุณาโหลดหน้าใหม่",
+  member_role_saved: "เปลี่ยนบทบาทสมาชิกเรียบร้อยแล้ว",
+  member_role_same: "สมาชิกใช้บทบาทนี้อยู่แล้ว",
+  member_role_failed: "เปลี่ยนบทบาทไม่สำเร็จ กรุณาลองใหม่",
+  member_self_change_blocked: "เพื่อป้องกันการล็อกตัวเองออกจากระบบ คุณไม่สามารถเปลี่ยนบทบาทบัญชีที่กำลังใช้งานได้",
+  member_last_admin_blocked: "ไม่สามารถลดสิทธิ์แอดมินคนสุดท้ายของเว็บไซต์ได้",
+  member_seller_setup_required: "บัญชีนี้ยังไม่มีข้อมูลหน้าร้าน จึงยังเปลี่ยนเป็นผู้ขายไม่ได้",
   note_failed: "เพิ่มบันทึกไม่สำเร็จ กรุณาตรวจสอบข้อความและลองอีกครั้ง",
 };
 
@@ -135,7 +143,7 @@ export default async function AdminDashboardPage({
   const pendingCount = pendingResult.count ?? 0;
   const reportCount = reportResult.count ?? 0;
   const reviewCount = reviewResult.count ?? 0;
-  let content: React.ReactNode = null;
+  let content: ReactNode = null;
 
   if (tab === "overview") {
     content = (
@@ -248,12 +256,22 @@ export default async function AdminDashboardPage({
     content = (
       <div className="mt-8">
         <h2 className="font-display text-2xl">สมาชิก</h2>
-        <p className="mt-1 text-xs leading-6 text-muted">แสดงข้อมูลบัญชีที่จำเป็นต่อการดูแลเว็บไซต์ ไม่เปิดเผยอีเมล เบอร์โทร หรือข้อมูลลับของบัญชี</p>
+        <p className="mt-1 text-xs leading-6 text-muted">เปลี่ยนบทบาทผู้ซื้อ/ผู้ขาย หรือเพิ่มผู้ดูแลร่วมได้จากที่นี่ ระบบจะไม่เปิดเผยอีเมลและเบอร์โทรของสมาชิก</p>
         {error && <p role="alert" className="mt-5 border border-alert/30 bg-white p-4 text-sm text-alert">โหลดข้อมูลสมาชิกไม่สำเร็จ</p>}
         <div className="mt-5 overflow-x-auto border border-line bg-white">
-          <table className="w-full min-w-[520px] text-left text-sm">
-            <thead className="bg-offwhite text-xs text-muted"><tr><th className="p-3 font-normal">สมาชิก</th><th className="p-3 font-normal">ประเภทบัญชี</th><th className="p-3 font-normal">สมัครเมื่อ</th><th className="p-3 font-normal">รหัสย่อ</th></tr></thead>
-            <tbody>{rows.map((row) => <tr key={row.user_id} className="border-t border-line"><td className="p-3">{row.display_name ?? "สมาชิก LUXE MARKET"}</td><td className="p-3">{row.account_role === "admin" ? "ผู้ดูแล" : row.account_role === "seller" ? "ผู้ขาย" : "ผู้ซื้อ"}</td><td className="p-3 text-xs">{dateLabel(row.created_at)}</td><td className="p-3 font-mono text-xs text-muted">{row.user_id.slice(0, 8)}…</td></tr>)}</tbody>
+          <table className="w-full min-w-[760px] text-left text-sm">
+            <thead className="bg-offwhite text-xs text-muted"><tr><th className="p-3 font-normal">สมาชิก</th><th className="p-3 font-normal">ประเภทบัญชีปัจจุบัน</th><th className="p-3 font-normal">สมัครเมื่อ</th><th className="p-3 font-normal">รหัสย่อ</th><th className="p-3 font-normal">จัดการบทบาท</th></tr></thead>
+            <tbody>{rows.map((row) => <tr key={row.user_id} className="border-t border-line align-top"><td className="p-3">{row.display_name ?? "สมาชิก LUXE MARKET"}</td><td className="p-3">{row.account_role === "admin" ? "ผู้ดูแล" : row.account_role === "seller" ? "ผู้ขาย" : "ผู้ซื้อ"}</td><td className="p-3 text-xs">{dateLabel(row.created_at)}</td><td className="p-3 font-mono text-xs text-muted">{row.user_id.slice(0, 8)}…</td><td className="p-3">
+              {row.user_id === userId ? <span className="text-xs text-muted">บัญชีที่กำลังใช้งาน</span> : (
+                <form action={updateMemberRole} className="flex flex-wrap items-center gap-2">
+                  <input type="hidden" name="userId" value={row.user_id} />
+                  <select name="role" defaultValue={row.account_role} className="min-h-10 border border-line bg-ivory px-2 text-xs">
+                    <option value="buyer">ผู้ซื้อ</option><option value="seller">ผู้ขาย</option><option value="admin">ผู้ดูแล</option>
+                  </select>
+                  <button className="min-h-10 border border-ink px-3 py-2 text-xs">บันทึก</button>
+                </form>
+              )}
+            </td></tr>)}</tbody>
           </table>
           {!error && rows.length === 0 && <p className="p-10 text-center text-sm text-muted">ยังไม่มีสมาชิกที่สร้างโปรไฟล์แล้ว</p>}
         </div>
