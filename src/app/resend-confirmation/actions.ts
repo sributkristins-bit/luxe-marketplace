@@ -23,6 +23,10 @@ export async function resendSignupConfirmation(form: FormData) {
   });
 
   if (error?.code === "over_email_send_rate_limit" || error?.status === 429) {
+    const detail = (error.message ?? "").toLowerCase();
+    if (detail.includes("only request this after") || detail.includes("for security purposes")) {
+      redirect("/resend-confirmation?message=cooldown");
+    }
     redirect("/resend-confirmation?message=rate_limited");
   }
   if (error?.code === "email_address_not_authorized") {
