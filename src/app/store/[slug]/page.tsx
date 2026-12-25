@@ -21,7 +21,7 @@ export default async function StorefrontPage({ params }: { params: Promise<{ slu
   const avatar = seller.avatar_path ? `${storage}${seller.avatar_path}` : null;
   const banner = seller.banner_path ? `${storage}${seller.banner_path}` : null;
 
-  return <section className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
+  return <section className="mx-auto w-full max-w-6xl px-3 py-6 sm:px-6 sm:py-12">
     <div className="relative min-h-44 overflow-hidden bg-stone sm:min-h-64">
       {banner ? <img src={banner} alt="" className="absolute inset-0 h-full w-full object-cover"/> : <div className="banner absolute inset-0"/>}
       <div className="absolute inset-0 bg-black/20"/>
