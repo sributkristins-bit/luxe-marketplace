@@ -28,6 +28,10 @@ export default async function SellerDashboardPage() {
     .maybeSingle();
   if (profile?.account_role !== "seller") redirect("/register/seller?message=seller_required");
 
+  const { data: seller } = await supabase.from("sellers").select("store_slug").eq("id", userId).maybeSingle();
+  const storeHref = seller?.store_slug ? `/store/${seller.store_slug}` : "/sell/store";
+  const storeLabel = seller?.store_slug ? "ดูหน้าร้าน" : "ตั้งค่าหน้าร้าน";
+
   const [metricsResult, reviewsResult, salesResult] = await Promise.all([
     supabase.rpc("get_seller_dashboard_metrics"),
     supabase.from("seller_reviews").select("rating").eq("seller_id", userId),
@@ -79,8 +83,7 @@ export default async function SellerDashboardPage() {
         </div>
         <div className="flex flex-wrap gap-3">
           <Link href="/sell" className="text-xs underline underline-offset-4">จัดการสินค้า</Link>
-          <Link href="/sell/store" className="text-xs underline underline-offset-4">ตั้งค่าหน้าร้าน</Link>
-          <Link href="/store" className="text-xs underline underline-offset-4">หน้าร้านค้า</Link>
+          <Link href={storeHref} className="text-xs underline underline-offset-4">{storeLabel}</Link>
         </div>
       </div>
 
