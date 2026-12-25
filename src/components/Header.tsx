@@ -11,6 +11,8 @@ const links = [
   { href: "/chat", label: "CHAT" },
   { href: "/transactions", label: "ORDERS" },
   { href: "/login", label: "ACCOUNT" },
+  { href: "/wishlist", label: "WISHLIST" },
+  { href: "/notifications", label: "ALERTS" },
 ];
 
 export async function Header() {
