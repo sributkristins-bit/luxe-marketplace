@@ -23,11 +23,16 @@ export default async function ResendConfirmationPage({
           ส่งคำขอแล้ว กรุณาตรวจสอบกล่องจดหมายและโฟลเดอร์จดหมายขยะ แล้วกดลิงก์ยืนยันในอีเมล
         </p>
       )}
+      {message === "cooldown" && (
+        <p role="alert" className="mt-5 border border-line bg-offwhite p-4 text-sm leading-6">
+          ระบบเพิ่งรับคำขอส่งอีเมลไปไม่นาน จึงพักการส่งชั่วคราวเพื่อความปลอดภัย กรุณารออย่างน้อย 1 นาที
+          แล้วค่อยโหลดหน้านี้ใหม่และลองอีกครั้ง ไม่จำเป็นต้องตั้งค่า SMTP ซ้ำ
+        </p>
+      )}
       {message === "rate_limited" && (
         <p role="alert" className="mt-5 border border-line bg-offwhite p-4 text-sm leading-6">
-          ตอนนี้โควต้าส่งอีเมลของ Supabase สำหรับโปรเจกต์นี้เต็มแล้ว ระบบจำกัดจำนวนอีเมลรวมต่อชั่วโมง
-          กรุณาหยุดกดส่งซ้ำและรอให้โควต้ารอบถัดไป หรือให้เจ้าของโปรเจกต์ตั้งค่า SMTP ของตนเอง
-          เพื่อเพิ่มความสามารถในการส่งอีเมล
+          ขณะนี้ระบบส่งอีเมลเกินขีดจำกัดที่ผู้ให้บริการกำหนด กรุณาหยุดกดส่งซ้ำและรอให้ข้อจำกัดคลายก่อน
+          หากยังเกิดซ้ำ ผู้ดูแลต้องตรวจสอบการตั้งค่า SMTP และบันทึกการส่งอีเมล
         </p>
       )}
       {message === "not_authorized" && (
@@ -44,7 +49,7 @@ export default async function ResendConfirmationPage({
       {message === "invalid" && <p role="alert" className="mt-5 text-sm">กรุณากรอกอีเมลให้ถูกต้อง</p>}
       {message === "config" && <p role="alert" className="mt-5 text-sm">ระบบสมาชิกยังไม่ได้ตั้งค่า กรุณาติดต่อผู้ดูแล</p>}
 
-      {message !== "rate_limited" && (
+      {message !== "rate_limited" && message !== "cooldown" && (
         <form action={resendSignupConfirmation} className="mt-7 grid gap-4 border border-line bg-offwhite p-5 sm:p-7">
           <label className="text-sm">
             อีเมล
