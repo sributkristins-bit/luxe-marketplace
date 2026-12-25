@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { ProductCard } from "@/components/ProductCard";
 import { supabase } from "@/lib/supabase";
 import { getAllProducts } from "@/lib/repository";
+import { SellerReputation } from "@/components/SellerReputation";
 
 export default async function StorefrontPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -40,6 +41,7 @@ export default async function StorefrontPage({ params }: { params: Promise<{ slu
       <div><p className="font-display text-3xl">{sales.error ? "—" : sales.data ?? 0}</p><p className="text-xs text-muted">รายการขายที่ยืนยันร่วมกัน</p></div>
     </div>
     <p className="mx-auto mt-4 max-w-2xl text-center text-xs leading-6 text-muted">รายการขายที่ยืนยันร่วมกันเป็นการยืนยันจากผู้ซื้อและผู้ขาย ไม่ใช่หลักฐานการชำระเงินที่ตรวจสอบจากธนาคาร</p>
+    <SellerReputation sellerId={seller.id} />
     <h2 className="mt-12 font-display text-3xl">สินค้าจากร้านนี้ ({items.length})</h2>
     {items.length ? <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-y-10 lg:grid-cols-4">{items.map(item => <ProductCard key={item.id} product={item}/>)}</div> : <p className="py-16 text-center text-sm text-muted">ร้านนี้ยังไม่มีสินค้าที่เผยแพร่</p>}
   </section>;
