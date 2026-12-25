@@ -27,6 +27,8 @@ interface ProductRow {
   image_url: string | null;
   image_path: string | null;
   availability?: Availability;
+  condition_notes?: string | null;
+  additional_image_paths?: string[] | null;
   seller: SellerRow;
 }
 
@@ -50,6 +52,8 @@ const toProduct = (row: ProductRow): ProductWithSeller => ({
   priceThb: row.price_thb,
   sellerId: row.seller_id,
   availability: row.availability ?? "available",
+  conditionNotes: row.condition_notes ?? "",
+  additionalImageUrls: (row.additional_image_paths ?? []).map((path) => `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/product-images/${path}`),
   listedAt: row.listed_at,
   imageUrl:
     row.image_url ??
