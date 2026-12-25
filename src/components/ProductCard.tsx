@@ -23,24 +23,15 @@ export function ProductCard({ product }: { product: ProductWithSeller }) {
   }
 
   return (
-    <Link href={`/products/${product.id}`} onClick={trackClick} className="reveal group block">
-      <div className="zoom relative aspect-[4/5] bg-offwhite p-6 text-charcoal transition-colors group-hover:bg-stone">
-        {product.imageUrl ? (
-          <img src={product.imageUrl} alt={product.title} className="h-full w-full object-cover" />
-        ) : (
-          <ProductArt category={product.category} label={product.title} />
-        )}
-        {product.availability && product.availability !== "available" && (
-          <span className="absolute left-3 top-3 bg-ink px-3 py-1 text-xs text-ivory">{availabilityLabel[product.availability]}</span>
-        )}
+    <Link href={`/products/${product.id}`} onClick={trackClick} className="group block">
+      <div className="relative aspect-[4/5] overflow-hidden border border-black/10 bg-[#f0efe9] p-5 transition duration-300 group-hover:border-black group-hover:bg-[#e7e8dc] sm:p-7">
+        {product.imageUrl ? <img src={product.imageUrl} alt={product.title} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" /> : <ProductArt category={product.category} label={product.title} />}
+        <span className="absolute left-3 top-3 bg-[#d6ff3f] px-2 py-1 text-[9px] font-black tracking-wider text-black">PRE-LOVED</span>
+        {product.availability && product.availability !== "available" && <span className="absolute bottom-3 left-3 bg-black px-3 py-1 text-[10px] font-bold text-white">{availabilityLabel[product.availability]}</span>}
+        <span aria-hidden="true" className="absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-white text-lg text-black opacity-0 transition group-hover:opacity-100">↗</span>
       </div>
-      <p className="mt-4 font-display text-xl">{product.brand}</p>
-      <p className="text-sm text-charcoal">{product.title}</p>
-      <p className="mt-2 text-sm font-medium">{formatThb(product.priceThb)}</p>
-      <p className="mt-1 text-xs text-muted">
-        {conditionLabel[product.condition]} · {product.seller.displayName}
-        {product.seller.isVerified ? " · ยืนยันแล้ว (ตัวอย่าง)" : ""}
-      </p>
+      <div className="mt-3 flex items-start justify-between gap-2"><div className="min-w-0"><p className="truncate text-xs font-black uppercase tracking-[0.12em]">{product.brand}</p><p className="mt-1 line-clamp-2 text-xs text-muted">{product.title}</p></div><p className="shrink-0 text-sm font-black">{formatThb(product.priceThb)}</p></div>
+      <p className="mt-2 text-[10px] text-muted">{conditionLabel[product.condition]} · {product.seller.displayName}{product.seller.isVerified ? " · ยืนยันแล้ว (ตัวอย่าง)" : ""}</p>
     </Link>
   );
 }
