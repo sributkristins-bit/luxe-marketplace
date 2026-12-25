@@ -83,6 +83,7 @@ export function BrandSelect({
                       aria-selected={plain(query) === plain(brand)}
                       className="cursor-pointer px-3 py-2 text-left hover:bg-ivory focus:bg-ivory focus:outline-none"
                       onMouseDown={(event) => event.preventDefault()}
+                      onTouchStart={(event) => event.preventDefault()}
                       onClick={() => choose(brand)}
                     >
                       {brand}
@@ -102,6 +103,7 @@ export function BrandSelect({
               aria-selected="false"
               className="mt-2 w-full cursor-pointer border-t border-line px-3 py-3 text-left font-medium hover:bg-ivory"
               onMouseDown={(event) => event.preventDefault()}
+              onTouchStart={(event) => event.preventDefault()}
               onClick={() => choose(query.trim())}
             >
               + ใช้แบรนด์อื่น: “{query.trim()}”
