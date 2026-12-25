@@ -644,11 +644,9 @@ REVOKE ALL ON TABLE "public"."sellers" FROM "service_role";
 
 GRANT MAINTAIN, REFERENCES, TRIGGER, TRUNCATE ON TABLE "public"."sellers" TO "service_role";
 
-ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT MAINTAIN, REFERENCES, TRIGGER, TRUNCATE ON TABLES TO "anon";
-
-ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT MAINTAIN, REFERENCES, TRIGGER, TRUNCATE ON TABLES TO "authenticated";
-
-ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT MAINTAIN, REFERENCES, TRIGGER, TRUNCATE ON TABLES TO "service_role";
+-- Keep future tables closed by default. Grant access explicitly per table
+-- and only after its RLS policies and application requirements are reviewed.
+-- The REVOKE ALL default privileges near the top of this migration remain in force.
 
 CREATE POLICY "send message" ON "public"."messages"
   FOR INSERT
