@@ -682,6 +682,8 @@ revoke all on function public.booking_action(uuid, text, integer, text, text) fr
 -- This is a trigger function, not an RPC endpoint. The existing trigger keeps working
 -- after the function's direct EXECUTE privilege is revoked from client roles.
 revoke all on function public.on_new_message() from public, anon, authenticated;
+revoke all on function public.limit_pending_products() from public, anon, authenticated;
+revoke all on function public.review_edited_product() from public, anon, authenticated;
 
 -- Trigger functions are not RPC endpoints; client roles need no direct EXECUTE.
 revoke all on function public.limit_pending_products() from public, anon, authenticated;
