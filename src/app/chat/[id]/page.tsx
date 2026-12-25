@@ -52,10 +52,10 @@ export default async function ChatPage({ params, searchParams }: {
   const seller = chat.seller as unknown as { display_name: string } | null;
 
   return (
-    <section className="mx-auto max-w-2xl px-4 py-8">
+    <section className="mx-auto w-full max-w-2xl px-3 py-6 sm:px-4 sm:py-8">
       <AutoRefresh />
       <Link href="/chat" className="text-sm underline underline-offset-8">แชททั้งหมด</Link>
-      <h1 className="mt-4 font-display text-3xl">{isSeller ? "ลูกค้า" : seller?.display_name}</h1>
+      <h1 className="mt-4 break-words font-display text-2xl sm:text-3xl">{isSeller ? "ลูกค้า" : seller?.display_name}</h1>
       {product && (
         <p className="mt-2 text-sm">
           <Link href={`/products/${chat.product_id}`} className="underline underline-offset-4">{product.brand} · {product.title}</Link>
@@ -63,7 +63,7 @@ export default async function ChatPage({ params, searchParams }: {
         </p>
       )}
 
-      <div className="mt-6 border border-line bg-offwhite p-4 text-sm leading-7">
+      <div className="mt-5 border border-line bg-offwhite p-3 text-sm leading-7 sm:mt-6 sm:p-4">
         <p className="font-medium">การซื้อขายโดยตรง</p>
         <p className="mt-1 text-muted">LUXE MARKET ไม่รับฝากเงินหรือถือเงินแทนคู่ค้า ผู้ซื้อและผู้ขายตกลงวิธีชำระเงินและการส่งมอบกันโดยตรง โปรดตรวจสอบข้อมูลคู่ค้าและสินค้าให้รอบคอบก่อนชำระเงิน</p>
         <Link href="/transactions" className="mt-2 inline-block underline underline-offset-4">ดูการยืนยันการซื้อขาย</Link>
@@ -72,7 +72,7 @@ export default async function ChatPage({ params, searchParams }: {
       {message && errors[message] && <p role="status" className="mt-4 border border-ink px-4 py-3 text-sm">{errors[message]}</p>}
 
       {/* flex-col-reverse ทำให้กล่องเลื่อนไปที่ข้อความล่าสุดเอง */}
-      <div className="mt-4 flex h-[55vh] flex-col-reverse overflow-y-auto border border-line p-4">
+      <div className="mt-4 flex h-[min(55dvh,34rem)] min-h-[280px] flex-col-reverse overflow-y-auto overscroll-contain border border-line p-3 sm:min-h-[360px] sm:p-4">
         <ol className="space-y-3">
           {messages.length === 0 && <li className="text-center text-sm text-muted">เริ่มพูดคุยได้เลย</li>}
           {messages.map((m) => {
@@ -80,7 +80,7 @@ export default async function ChatPage({ params, searchParams }: {
             const url = m.image_path ? urls.get(m.image_path) : undefined;
             return (
               <li key={m.id} className={m.is_system ? "text-center" : mine ? "flex justify-end" : "flex justify-start"}>
-                <div className={`inline-block max-w-[80%] px-4 py-2 text-sm ${m.is_system ? "border border-line text-muted" : mine ? "bg-ink text-ivory" : "bg-offwhite"}`}>
+                <div className={`inline-block max-w-[88%] break-words px-3 py-2 text-sm sm:max-w-[80%] sm:px-4 ${m.is_system ? "border border-line text-muted" : mine ? "bg-ink text-ivory" : "bg-offwhite"}`}>
                   {m.body && <p className="whitespace-pre-wrap break-words">{m.body}</p>}
                   {url && (
                     <a href={url} target="_blank" rel="noreferrer">
@@ -97,12 +97,12 @@ export default async function ChatPage({ params, searchParams }: {
         </ol>
       </div>
 
-      <form action={sendMessage.bind(null, id)} className="mt-3 grid gap-2">
+      <form action={sendMessage.bind(null, id)} className="mt-3 grid gap-3">
         <textarea name="body" maxLength={1000} rows={2} placeholder="พิมพ์ข้อความ" aria-label="ข้อความ" className={field} />
         <label className="text-xs text-muted">แนบรูป (ไม่บังคับ)
           <ImageInput className={field} required={false} />
         </label>
-        <SubmitButton className={primary}>ส่ง</SubmitButton>
+        <SubmitButton className={`${primary} min-h-12 w-full sm:w-auto`}>ส่ง</SubmitButton>
       </form>
     </section>
   );
