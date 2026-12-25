@@ -23,23 +23,38 @@ export default async function ResendConfirmationPage({
           ส่งคำขอแล้ว กรุณาตรวจสอบกล่องจดหมายและโฟลเดอร์จดหมายขยะ แล้วกดลิงก์ยืนยันในอีเมล
         </p>
       )}
+      {message === "rate_limited" && (
+        <p role="alert" className="mt-5 border border-line bg-offwhite p-4 text-sm leading-6">
+          ตอนนี้โควต้าส่งอีเมลของ Supabase สำหรับโปรเจกต์นี้เต็มแล้ว ระบบจำกัดจำนวนอีเมลรวมต่อชั่วโมง
+          กรุณาหยุดกดส่งซ้ำและรอให้โควต้ารอบถัดไป หรือให้เจ้าของโปรเจกต์ตั้งค่า SMTP ของตนเอง
+          เพื่อเพิ่มความสามารถในการส่งอีเมล
+        </p>
+      )}
+      {message === "not_authorized" && (
+        <p role="alert" className="mt-5 border border-line bg-offwhite p-4 text-sm leading-6">
+          ผู้ให้บริการอีเมลเริ่มต้นอนุญาตให้ส่งเฉพาะอีเมลของสมาชิกในองค์กร Supabase เท่านั้น
+          ต้องตั้งค่า SMTP ของโปรเจกต์เพื่อส่งไปยังอีเมลทั่วไป
+        </p>
+      )}
       {message === "failed" && (
         <p role="alert" className="mt-5 border border-line bg-offwhite p-4 text-sm leading-6">
-          ส่งอีเมลไม่สำเร็จ อาจติดข้อจำกัดการส่งอีเมล กรุณาลองใหม่ภายหลัง
+          ส่งอีเมลไม่สำเร็จ กรุณาตรวจสอบการตั้งค่าอีเมลของระบบ
         </p>
       )}
       {message === "invalid" && <p role="alert" className="mt-5 text-sm">กรุณากรอกอีเมลให้ถูกต้อง</p>}
       {message === "config" && <p role="alert" className="mt-5 text-sm">ระบบสมาชิกยังไม่ได้ตั้งค่า กรุณาติดต่อผู้ดูแล</p>}
 
-      <form action={resendSignupConfirmation} className="mt-7 grid gap-4 border border-line bg-offwhite p-5 sm:p-7">
-        <label className="text-sm">
-          อีเมล
-          <input name="email" type="email" required autoComplete="email" className={field} />
-        </label>
-        <button className="min-h-12 bg-ink px-5 py-3 text-sm text-ivory">
-          ส่งอีเมลยืนยันอีกครั้ง
-        </button>
-      </form>
+      {message !== "rate_limited" && (
+        <form action={resendSignupConfirmation} className="mt-7 grid gap-4 border border-line bg-offwhite p-5 sm:p-7">
+          <label className="text-sm">
+            อีเมล
+            <input name="email" type="email" required autoComplete="email" className={field} />
+          </label>
+          <button className="min-h-12 bg-ink px-5 py-3 text-sm text-ivory">
+            ส่งอีเมลยืนยันอีกครั้ง
+          </button>
+        </form>
+      )}
 
       <p className="mt-7 text-sm text-muted">
         ยืนยันอีเมลแล้วแต่จำรหัสผ่านไม่ได้?{" "}
