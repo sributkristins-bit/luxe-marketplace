@@ -202,3 +202,71 @@ a.bg-ink:hover {
 body:has(.demo-root) header {
   display: none;
 }
+
+
+/* ===== Mobile-first refinements ===== */
+html {
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  min-width: 320px;
+  overflow-x: clip;
+}
+
+img, video, canvas, svg {
+  max-width: 100%;
+}
+
+input, select, textarea, button {
+  font: inherit;
+}
+
+input, select, textarea {
+  max-width: 100%;
+}
+
+button, a, summary, select, input[type="checkbox"], input[type="radio"] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: none), (pointer: coarse) {
+  a:hover > .zoom > img,
+  a:hover > .zoom > svg {
+    transform: none;
+  }
+
+  .tilt:hover {
+    box-shadow: none;
+  }
+}
+
+@media (max-width: 639px) {
+  .sheet-modal {
+    width: 100%;
+    max-width: 100%;
+    max-height: 94dvh;
+    border-radius: 0;
+  }
+
+  .sheet-bottom {
+    width: 100%;
+    max-height: 88dvh;
+  }
+
+  :where(input, select, textarea) {
+    font-size: 16px;
+  }
+
+  :where(button, a, summary) {
+    touch-action: manipulation;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:focus-within {
+    scroll-behavior: auto;
+  }
+}
