@@ -26,8 +26,8 @@ export default async function ChatListPage({ searchParams }: { searchParams: Pro
   }
 
   return (
-    <section className="mx-auto max-w-2xl px-4 py-12">
-      <h1 className="font-display text-4xl">แชท</h1>
+    <section className="mx-auto w-full max-w-2xl px-3 py-8 sm:px-4 sm:py-12">
+      <h1 className="font-display text-3xl sm:text-4xl">แชท</h1>
       {message && messages[message] && <p role="status" className="mt-4 border border-ink px-4 py-3 text-sm">{messages[message]}</p>}
       {!userId ? (
         <p className="mt-6 text-sm"><Link href="/login" className="underline underline-offset-8">เข้าสู่ระบบ</Link> เพื่อดูข้อความของคุณ</p>
