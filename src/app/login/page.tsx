@@ -8,8 +8,11 @@ const messages: Record<string, string> = {
   login_failed: "เข้าสู่ระบบไม่สำเร็จ ตรวจอีเมลและรหัสผ่านอีกครั้ง",
   signup_failed: "สมัครไม่สำเร็จ อีเมลนี้อาจสมัครแล้ว หรือรูปแบบไม่ถูกต้อง",
   short_password: "รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร",
-  check_email: "ระบบยังต้องยืนยันอีเมลก่อนเข้าสู่ระบบ",
+  check_email: "ระบบส่งคำขอยืนยันอีเมลแล้ว กรุณาตรวจสอบกล่องจดหมาย",
+  profile_failed: "เข้าสู่ระบบได้ แต่สร้างข้อมูลสมาชิกไม่สำเร็จ กรุณาติดต่อผู้ดูแล",
   signed_out: "ออกจากระบบแล้ว",
+  password_updated: "ตั้งรหัสผ่านใหม่แล้ว กรุณาเข้าสู่ระบบ",
+  admin_login: "กรุณาเข้าสู่ระบบด้วยบัญชีผู้ดูแล",
 };
 
 const field = "mt-1 w-full border border-line bg-ivory px-3 py-3 text-base text-ink";
@@ -43,6 +46,17 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const supabase = await createAuthClient();
   const { data } = supabase ? await supabase.auth.getClaims() : { data: null };
   const email = data?.claims?.email as string | undefined;
+  const userId = data?.claims?.sub as string | undefined;
+
+  let accountRole: string | null = null;
+  if (supabase && userId) {
+    const { data: profile } = await supabase
+      .from("user_profiles")
+      .select("account_role")
+      .eq("user_id", userId)
+      .maybeSingle();
+    accountRole = profile?.account_role ?? null;
+  }
 
   return (
     <section className="mx-auto max-w-3xl px-4 py-16">
@@ -51,17 +65,30 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       {message && messages[message] && <p role="status" className="mt-4 border border-ink px-4 py-3 text-sm">{messages[message]}</p>}
 
       {email ? (
-        <form action={signOut} className="mt-8 bg-offwhite p-8">
+        <div className="mt-8 bg-offwhite p-8">
           <p className="text-sm text-muted">เข้าสู่ระบบด้วย</p>
           <p className="mt-1 break-all font-display text-2xl">{email}</p>
-          <button type="submit" className={button}>ออกจากระบบ</button>
-        </form>
+          {accountRole === "admin" && (
+            <Link href="/admin" className="mt-6 inline-block bg-ink px-6 py-3 text-sm text-ivory">
+              เปิดแผงควบคุม Admin
+            </Link>
+          )}
+          <form action={signOut}>
+            <button type="submit" className={button}>ออกจากระบบ</button>
+          </form>
+        </div>
       ) : (
         <>
-          <p className="mt-3 text-sm text-muted">เว็บต้นแบบ ใช้รหัสผ่านที่ไม่ซ้ำกับบริการอื่น ยังไม่มีระบบลืมรหัสผ่าน</p>
+          <p className="mt-3 text-sm text-muted">
+            เข้าสู่ระบบหรือสร้างบัญชีเพื่อเลือกซื้อสินค้า ติดต่อร้านค้า และจัดการรายการของคุณ
+          </p>
           <div className="mt-8 grid gap-6 md:grid-cols-2">
             <AccountForm title="เข้าสู่ระบบ" action={signIn} submit="เข้าสู่ระบบ" />
             <AccountForm title="สมัครสมาชิก" action={signUp} submit="สร้างบัญชี" newPassword />
+          </div>
+          <div className="mt-5 flex flex-wrap gap-x-6 gap-y-3 text-sm">
+            <Link href="/forgot-password" className="underline underline-offset-4">ลืมรหัสผ่าน / ตั้งรหัสใหม่</Link>
+            <Link href="/resend-confirmation" className="underline underline-offset-4">ยังไม่ได้ยืนยันอีเมล? ส่งอีกครั้ง</Link>
           </div>
           <div className="mt-6">
             <p className="text-center text-xs text-muted">เข้าสู่ระบบด้วย Social Media</p>
