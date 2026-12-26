@@ -48,6 +48,8 @@ export async function signIn(form: FormData) {
 }
 
 export async function signUp(form: FormData) {
+  const next = String(form.get("next") ?? "");
+  const safeNext = next === "/sell/start" ? next : "";
   const supabase = await createAuthClient();
   if (!supabase) redirect("/login?message=config");
 
@@ -57,6 +59,7 @@ export async function signUp(form: FormData) {
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
   const callback = new URL("/auth/callback", siteUrl);
   callback.searchParams.set("role", "buyer");
+  if (safeNext) callback.searchParams.set("next", safeNext);
 
   const { data, error } = await supabase.auth.signUp({
     ...values,
@@ -74,7 +77,7 @@ export async function signUp(form: FormData) {
   if (data.session && data.user) {
     const { error: profileError } = await ensureProfile(supabase, data.user, "buyer");
     if (profileError) redirect("/login?message=profile_failed");
-    redirect("/products");
+    redirect(safeNext || "/products");
   }
 
   redirect("/login?message=check_email");
