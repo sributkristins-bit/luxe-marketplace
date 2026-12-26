@@ -12,15 +12,40 @@ export function ProductCard({ product }: { product: ProductWithSeller }) {
   const [imageQuality, setImageQuality] = useState<"unknown" | "clear" | "basic" | "failed">("unknown");
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const quickViewButtonRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     if (!quickViewOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     closeButtonRef.current?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setQuickViewOpen(false);
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setQuickViewOpen(false);
+      }
+      if (event.key !== "Tab") return;
+      const focusable = Array.from(dialogRef.current?.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      ) ?? []).filter((element) => element.getClientRects().length > 0);
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = previousOverflow;
+      if (quickViewButtonRef.current?.isConnected) quickViewButtonRef.current.focus();
+    };
   }, [quickViewOpen]);
 
   function trackClick() {
@@ -85,6 +110,7 @@ export function ProductCard({ product }: { product: ProductWithSeller }) {
           <WishlistButton productId={product.id} />
           {product.availability && product.availability !== "available" && <span className="pointer-events-none absolute bottom-3 left-3 z-[2] bg-black px-3 py-1 text-[10px] font-bold text-white">{availabilityLabel[product.availability]}</span>}
           <button
+            ref={quickViewButtonRef}
             type="button"
             onClick={() => setQuickViewOpen(true)}
             className="absolute bottom-3 right-3 z-[3] min-h-9 bg-white px-3 py-2 text-[10px] font-bold tracking-wider text-black shadow-sm transition hover:bg-[#d6ff3f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
@@ -105,6 +131,7 @@ export function ProductCard({ product }: { product: ProductWithSeller }) {
           onMouseDown={(event) => { if (event.target === event.currentTarget) setQuickViewOpen(false); }}
         >
           <section
+            ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby={`quick-view-title-${product.id}`}
