@@ -15,10 +15,22 @@ const paths: Record<CategorySlug, string> = {
   collectibles: "M65 55h70l-8 22v65c0 18-12 30-27 30s-27-12-27-30V77zM72 92h56M83 120h34",
 };
 
-export function ProductArt({ category, label }: { category: CategorySlug; label: string }) {
+export function CategoryIcon({
+  category,
+  label,
+  className = "h-10 w-10",
+}: {
+  category: CategorySlug;
+  label: string;
+  className?: string;
+}) {
   return (
-    <svg viewBox="0 0 200 220" role="img" aria-label={label} className="h-full w-full">
-      <path d={paths[category]} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" />
+    <svg viewBox="0 0 200 220" role="img" aria-label={label} className={className} fill="none">
+      <path d={paths[category]} stroke="currentColor" strokeWidth="5" strokeLinejoin="round" strokeLinecap="round" />
     </svg>
   );
+}
+
+export function ProductArt({ category, label }: { category: CategorySlug; label: string }) {
+  return <CategoryIcon category={category} label={label} className="h-full w-full" />;
 }

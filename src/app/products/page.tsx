@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ProductCard } from "@/components/ProductCard";
+import { CategoryIcon } from "@/components/ProductArt";
 import { filterProducts, parseFilters, sortOptions, type SearchParams } from "@/lib/filter";
 import { conditionLabel } from "@/lib/format";
 import { allBrands, brandGroups } from "@/lib/brands";
@@ -21,12 +22,13 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
     <section className="mx-auto w-full max-w-6xl px-3 py-8 sm:px-6 sm:py-12">
       <h1 className="font-display text-3xl sm:text-4xl">สินค้าทั้งหมด</h1>
 
-      <nav aria-label="เลือกหมวดหมู่สินค้า" className="mt-5 flex gap-2 overflow-x-auto pb-2">
+      <nav aria-label="เลือกหมวดหมู่สินค้า" className="mt-5 grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-7">
         <Link
           href="/products"
           aria-current={!filters.category ? "page" : undefined}
-          className={`shrink-0 border px-4 py-2 text-xs transition ${!filters.category ? "border-black bg-black text-white" : "border-line bg-white hover:border-black"}`}
+          className={`flex min-h-20 flex-col items-center justify-center gap-1.5 border px-2 py-3 text-[11px] transition ${!filters.category ? "border-black bg-black text-white" : "border-line bg-white hover:border-black"}`}
         >
+          <svg viewBox="0 0 24 24" aria-hidden="true" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /></svg>
           ทั้งหมด
         </Link>
         {categories.map((category) => (
@@ -34,9 +36,10 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
             key={category.slug}
             href={`/products?category=${encodeURIComponent(category.slug)}`}
             aria-current={filters.category === category.slug ? "page" : undefined}
-            className={`shrink-0 border px-4 py-2 text-xs transition ${filters.category === category.slug ? "border-black bg-black text-white" : "border-line bg-white hover:border-black"}`}
+            className={`flex min-h-20 flex-col items-center justify-center gap-1.5 border px-2 py-3 text-[10px] transition ${filters.category === category.slug ? "border-black bg-black text-white" : "border-line bg-white hover:border-black"}`}
           >
-            {category.nameTh}
+            <CategoryIcon category={category.slug} label="" className="h-7 w-7" />
+            <span className="text-center leading-tight">{category.nameTh}</span>
           </Link>
         ))}
       </nav>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ProductArt } from "@/components/ProductArt";
+import { CategoryIcon, ProductArt } from "@/components/ProductArt";
 import { ProductCard } from "@/components/ProductCard";
 import { getCategories, getLatestProducts } from "@/lib/repository";
 import { supabase } from "@/lib/supabase";
@@ -81,7 +81,8 @@ export default async function HomePage() {
             {categories.map((category, index) => (
               <Link key={category.slug} href={`/category/${category.slug}`} className={`group flex min-h-40 flex-col justify-between p-4 transition duration-300 hover:-translate-y-1 sm:min-h-52 sm:p-6 ${index % 3 === 1 ? "bg-[#d6ff3f] text-black" : "bg-[#202020] text-white hover:bg-black"}`}>
                 <div className="flex items-center justify-between"><span className="text-[10px] font-bold tracking-widest opacity-55">0{index + 1} / CATEGORY</span><span className="text-xl transition-transform group-hover:translate-x-1 group-hover:-translate-y-1">↗</span></div>
-                <div><span className="block text-2xl font-black leading-none tracking-[-0.06em] sm:text-3xl">{category.nameEn}</span><span className="mt-2 block text-xs opacity-65">{category.nameTh}</span></div>
+                <CategoryIcon category={category.slug} label={category.nameTh} className="h-12 w-12 opacity-90 transition-transform duration-300 group-hover:scale-110 sm:h-16 sm:w-16" />
+                <div><span className="block text-xl font-black leading-none tracking-[-0.06em] sm:text-2xl">{category.nameEn}</span><span className="mt-2 block text-xs opacity-65">{category.nameTh}</span></div>
               </Link>
             ))}
           </div>
