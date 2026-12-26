@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CategoryIcon } from "@/components/ProductArt";
 import { ProductCard } from "@/components/ProductCard";
 import { filterProducts, parseFilters, sortOptions, type SearchParams } from "@/lib/filter";
 import { getAllProducts, getCategories } from "@/lib/repository";
@@ -21,13 +22,17 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   return (
     <section className="mx-auto max-w-6xl px-4 py-12">
       <p className="text-xs tracking-[0.3em] text-muted">{category.nameEn.toUpperCase()}</p>
-      <h1 className="mt-3 font-display text-5xl">{category.nameTh}</h1>
+      <div className="mt-3 flex items-center gap-3">
+        <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#faf8f1] p-1.5"><CategoryIcon category={category.slug} label={category.nameTh} className="h-full w-full" /></span>
+        <h1 className="font-display text-5xl">{category.nameTh}</h1>
+      </div>
 
       <nav aria-label="หมวดหมู่" className="mt-8 flex flex-wrap gap-2 text-sm">
         {categories.map((c) => (
           <Link key={c.slug} href={`/category/${c.slug}`} aria-current={c.slug === slug ? "page" : undefined}
-            className={`border px-4 py-2 ${c.slug === slug ? "border-ink bg-ink text-ivory" : "border-line"}`}>
-            {c.nameTh}
+            className={`inline-flex items-center gap-2 border px-2 py-2 ${c.slug === slug ? "border-ink bg-ink text-ivory" : "border-line"}`}>
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#faf8f1] p-1"><CategoryIcon category={c.slug} label={c.nameTh} className="h-full w-full" /></span>
+            <span>{c.nameTh}</span>
           </Link>
         ))}
       </nav>
