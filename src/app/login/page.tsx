@@ -117,7 +117,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           </p>
           <div className="mt-6 grid min-w-0 gap-4 sm:mt-8 sm:gap-6 md:grid-cols-2">
             <AccountForm title="เข้าสู่ระบบ" action={signIn} submit="เข้าสู่ระบบ" next={safeNext} />
-            <AccountForm title="สมัครสมาชิก" action={signUp} submit="สร้างบัญชี" newPassword />
+            <AccountForm title="สมัครสมาชิก" action={signUp} submit="สร้างบัญชี" newPassword next={safeNext} />
           </div>
           <div className="mt-5 flex flex-wrap gap-x-6 gap-y-3 text-sm">
             <Link href="/forgot-password" className="underline underline-offset-4">ลืมรหัสผ่าน / ตั้งรหัสใหม่</Link>
