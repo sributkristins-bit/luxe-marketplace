@@ -70,9 +70,14 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <p className="text-sm text-muted">เข้าสู่ระบบด้วย</p>
           <p className="mt-1 break-all font-display text-2xl">{email}</p>
           {accountRole === "admin" && (
-            <Link href="/admin" className="mt-6 inline-block bg-ink px-6 py-3 text-sm text-ivory">
-              เปิดแผงควบคุม Admin
-            </Link>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link href="/admin" className="inline-block bg-ink px-6 py-3 text-sm text-ivory">
+                เปิดแผงควบคุม Admin
+              </Link>
+              <Link href="/sell" className="inline-block border border-ink px-6 py-3 text-sm text-ink">
+                เปิด Seller Studio
+              </Link>
+            </div>
           )}
           <form action={signOut}>
             <button type="submit" className={button}>ออกจากระบบ</button>
