@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CategoryIcon } from "@/components/ProductArt";
 import { ProductCard } from "@/components/ProductCard";
 import { filterProducts, parseFilters, sortOptions, type SearchParams } from "@/lib/filter";
 import { conditionLabel } from "@/lib/format";
@@ -34,9 +35,10 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
             key={category.slug}
             href={`/products?category=${encodeURIComponent(category.slug)}`}
             aria-current={filters.category === category.slug ? "page" : undefined}
-            className={`shrink-0 border px-4 py-2 text-xs transition ${filters.category === category.slug ? "border-black bg-black text-white" : "border-line bg-white hover:border-black"}`}
+            className={`shrink-0 inline-flex items-center gap-2 border py-2 pl-2 pr-4 text-xs transition ${filters.category === category.slug ? "border-black bg-black text-white" : "border-line bg-white hover:border-black"}`}
           >
-            {category.nameTh}
+            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#faf8f1] p-1"><CategoryIcon category={category.slug} label={category.nameTh} className="h-full w-full" /></span>
+            <span>{category.nameTh}</span>
           </Link>
         ))}
       </nav>
