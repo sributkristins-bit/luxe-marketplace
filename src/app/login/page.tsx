@@ -20,14 +20,16 @@ const messages: Record<string, string> = {
 const field = "mt-1 w-full border border-line bg-ivory px-3 py-3 text-base text-ink";
 const button = "mt-6 w-full cursor-pointer bg-ink px-8 py-4 text-sm text-ivory hover:bg-charcoal";
 
-function AccountForm({ title, action, submit, newPassword }: {
+function AccountForm({ title, action, submit, newPassword, next }: {
   title: string;
   action: (form: FormData) => Promise<void>;
   submit: string;
   newPassword?: boolean;
+  next?: string;
 }) {
   return (
     <form action={action} className="min-w-0 bg-offwhite p-4 text-sm sm:p-8">
+      {next && <input type="hidden" name="next" value={next} />}
       <h2 className="font-display text-3xl">{title}</h2>
       <label className="mt-6 block">
         อีเมล
@@ -43,8 +45,9 @@ function AccountForm({ title, action, submit, newPassword }: {
   );
 }
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ message?: string }> }) {
-  const { message } = await searchParams;
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ message?: string; next?: string }> }) {
+  const { message, next } = await searchParams;
+  const safeNext = next === "/sell/start" ? next : undefined;
   const supabase = await createAuthClient();
   const { data } = supabase ? await supabase.auth.getClaims() : { data: null };
   const email = data?.claims?.email as string | undefined;
@@ -98,8 +101,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
               <Link href="/products" className="inline-block bg-ink px-6 py-3 text-sm text-ivory">
                 เลือกชมสินค้า
               </Link>
-              <Link href="/register/seller" className="inline-block border border-ink px-6 py-3 text-sm text-ink">
-                สมัครเป็นผู้ขาย
+              <Link href="/sell/start" className="inline-block border border-ink px-6 py-3 text-sm text-ink">
+                เปิดสิทธิ์ผู้ขาย
               </Link>
             </div>
           )}
@@ -113,7 +116,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             เข้าสู่ระบบหรือสร้างบัญชีเพื่อเลือกซื้อสินค้า ติดต่อร้านค้า และจัดการรายการของคุณ
           </p>
           <div className="mt-6 grid min-w-0 gap-4 sm:mt-8 sm:gap-6 md:grid-cols-2">
-            <AccountForm title="เข้าสู่ระบบ" action={signIn} submit="เข้าสู่ระบบ" />
+            <AccountForm title="เข้าสู่ระบบ" action={signIn} submit="เข้าสู่ระบบ" next={safeNext} />
             <AccountForm title="สมัครสมาชิก" action={signUp} submit="สร้างบัญชี" newPassword />
           </div>
           <div className="mt-5 flex flex-wrap gap-x-6 gap-y-3 text-sm">
@@ -133,7 +136,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
               <article className="border border-line p-4 sm:p-5">
                 <p className="text-xs font-bold tracking-widest text-muted">01 / CREATE YOUR STORE</p>
                 <h3 className="mt-2 font-display text-2xl">สมัครเป็นผู้ขาย</h3>
-                <p className="mt-2 text-sm leading-7 text-muted">ลงทะเบียนด้วยอีเมล ระบุชื่อร้าน ชื่อผู้ติดต่อ และจังหวัด เพื่อสร้างบัญชีผู้ขาย</p>
+                <p className="mt-2 text-sm leading-7 text-muted">ใช้บัญชีสมาชิกเดิม ยืนยันชื่อร้าน ข้อมูลผู้ติดต่อ และจังหวัดเพื่อเปิดสิทธิ์ผู้ขาย</p>
               </article>
               <article className="border border-line p-4 sm:p-5">
                 <p className="text-xs font-bold tracking-widest text-muted">02 / LIST YOUR ITEM</p>
@@ -160,7 +163,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
               </ul>
             </div>
             <div className="mt-6 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
-              <Link href="/register/seller" className="inline-flex min-h-12 items-center justify-center bg-ink px-6 py-3 text-sm text-ivory hover:bg-charcoal">เริ่มสมัครเป็นผู้ขาย ↗</Link>
+              <Link href="/register/seller" className="inline-flex min-h-12 items-center justify-center bg-ink px-6 py-3 text-sm text-ivory hover:bg-charcoal">เริ่มขายด้วยบัญชีเดิม ↗</Link>
               <Link href="/sell" className="text-sm underline underline-offset-4">ดูหน้าลงขายสินค้า</Link>
             </div>
             <p className="mt-4 text-xs leading-6 text-muted">
