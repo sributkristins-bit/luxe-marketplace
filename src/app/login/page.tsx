@@ -14,6 +14,8 @@ const messages: Record<string, string> = {
   signed_out: "ออกจากระบบแล้ว",
   password_updated: "ตั้งรหัสผ่านใหม่แล้ว กรุณาเข้าสู่ระบบ",
   admin_login: "กรุณาเข้าสู่ระบบด้วยบัญชีผู้ดูแล",
+  oauth_failed: "เข้าสู่ระบบด้วย Google ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง",
+  provider: "ไม่สามารถเชื่อมต่อ Google ได้ กรุณาตรวจสอบการตั้งค่าหรือทดลองใหม่",
 };
 
 const field = "mt-1 w-full border border-line bg-ivory px-3 py-3 text-base text-ink";
