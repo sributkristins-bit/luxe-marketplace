@@ -4,13 +4,9 @@ import { getAdminContext } from "@/lib/admin";
 const links = [
   { href: "/products", label: "SHOP" },
   { href: "/brands", label: "BRANDS" },
-  { href: "/category/bags", label: "BAGS" },
-  { href: "/category/shoes", label: "SHOES" },
   { href: "/sell", label: "SELL" },
   { href: "/chat", label: "CHAT" },
-  { href: "/transactions", label: "ORDERS" },
   { href: "/wishlist", label: "SAVED" },
-  { href: "/notifications", label: "ALERTS" },
   { href: "/login", label: "ACCOUNT" },
 ];
 
@@ -29,8 +25,8 @@ export async function Header() {
     <header className="relative z-40 border-b border-black/10 bg-[#fbfbfa] text-[#171717]">
       <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-5 px-4 py-4 sm:px-8 md:px-12">
         <Link href="/" className="shrink-0 text-[1.2rem] font-semibold tracking-[-0.09em] sm:text-[1.55rem]">LUXE<span className="text-[#a7c900]">.</span>MARKET</Link>
-        <nav aria-label="เมนูหลัก" className="hidden items-center gap-5 lg:flex xl:gap-7">
-          {visibleLinks.map((link) => <Link key={link.href} href={link.href} className="inline-flex items-center gap-1.5 text-[9px] font-semibold tracking-[0.14em] text-[#555] transition hover:text-black">
+        <nav aria-label="เมนูหลัก" className="hidden items-center gap-6 lg:flex xl:gap-8">
+          {visibleLinks.map((link) => <Link key={link.href} href={link.href} className="inline-flex items-center gap-1.5 text-[10px] font-medium tracking-[0.12em] text-[#666] transition hover:text-black">
             {link.label}
             {link.href === "/notifications" && unreadCount > 0 && <span aria-label={`${unreadCount} รายการยังไม่อ่าน`} className="inline-flex min-w-4 items-center justify-center rounded-full bg-[#d6ff3f] px-1.5 py-0.5 text-[9px] text-black">{unreadCount > 99 ? "99+" : unreadCount}</span>}
           </Link>)}
