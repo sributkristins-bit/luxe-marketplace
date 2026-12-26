@@ -31,7 +31,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
         {categories.map((c) => (
           <Link key={c.slug} href={`/category/${c.slug}`} aria-current={c.slug === slug ? "page" : undefined}
             className={`inline-flex items-center gap-2 border px-2 py-2 ${c.slug === slug ? "border-ink bg-ink text-ivory" : "border-line"}`}>
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#faf8f1] p-1 text-[#171615]"><CategoryIcon category={c.slug} label={c.nameTh} className="h-full w-full" /></span>
+            <span className="flex h-9 w-9 items-center justify-center text-[#171615]"><CategoryIcon category={c.slug} label={c.nameTh} className="h-full w-full" /></span>
             <span>{c.nameTh}</span>
           </Link>
         ))}
