@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ProductCard } from "@/components/ProductCard";
-import { CategoryIcon } from "@/components/ProductArt";
+
 import { filterProducts, parseFilters, sortOptions, type SearchParams } from "@/lib/filter";
 import { conditionLabel } from "@/lib/format";
 import { allBrands, brandGroups } from "@/lib/brands";
@@ -26,9 +26,8 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
         <Link
           href="/products"
           aria-current={!filters.category ? "page" : undefined}
-          className={`border-b-2 pb-2 text-[10px] font-semibold tracking-wide transition ${!filters.category ? "border-[#a7c900] text-black" : "border-transparent text-[#888] hover:text-black"}`}
+          className={`inline-flex items-center border-b pb-2 text-[11px] transition ${!filters.category ? "border-black font-semibold text-black" : "border-transparent text-[#888] hover:border-black/40 hover:text-black"}`}
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /></svg>
           ทั้งหมด
         </Link>
         {categories.map((category) => (
@@ -36,16 +35,15 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
             key={category.slug}
             href={`/products?category=${encodeURIComponent(category.slug)}`}
             aria-current={filters.category === category.slug ? "page" : undefined}
-            className={`border-b-2 pb-2 text-[10px] font-medium transition ${filters.category === category.slug ? "border-[#a7c900] text-black" : "border-transparent text-[#888] hover:text-black"}`}
+            className={`inline-flex items-center border-b pb-2 text-[11px] transition ${filters.category === category.slug ? "border-black font-semibold text-black" : "border-transparent text-[#888] hover:border-black/40 hover:text-black"}`}
           >
-            <CategoryIcon category={category.slug} label="" className="h-7 w-7" />
-            <span className="text-center leading-tight">{category.nameTh}</span>
+            {category.nameTh}
           </Link>
         ))}
       </nav>
 
       {/* ฟอร์มแบบ GET: ตัวกรองอยู่ใน URL จึงแชร์ลิงก์ได้ */}
-      <form key={JSON.stringify(filters)} action="/products" className="mt-7 grid grid-cols-1 gap-3 border-y border-black/10 bg-white/60 py-5 text-xs text-[#777] sm:grid-cols-2 sm:gap-4 sm:px-4 sm:py-6 md:grid-cols-4">
+      <form key={JSON.stringify(filters)} action="/products" className="mt-7 grid grid-cols-1 gap-3 border-y border-black/10 py-5 text-xs text-[#777] sm:grid-cols-2 sm:gap-4 md:grid-cols-4">
         <label className="col-span-2">
           ค้นหา
           <input type="search" name="q" defaultValue={filters.q} placeholder="ชื่อสินค้า แบรนด์ หรือผู้ขาย" className={field} />
@@ -99,8 +97,8 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
           </select>
         </label>
         <div className="col-span-2 flex items-center gap-6 text-sm md:col-span-4">
-          <button type="submit" className="cursor-pointer bg-ink px-8 py-3 text-ivory hover:bg-charcoal">ค้นหา / กรอง</button>
-          <Link href="/products" className="text-ink underline underline-offset-8">ล้างตัวกรอง</Link>
+          <button type="submit" className="min-h-11 cursor-pointer bg-[#171717] px-7 py-3 text-xs font-medium tracking-wide text-white transition hover:bg-[#d6ff3f] hover:text-black">ค้นหา / กรอง</button>
+          <Link href="/products" className="text-xs text-[#777] underline underline-offset-4 hover:text-black">ล้างตัวกรอง</Link>
         </div>
       </form>
 
@@ -111,7 +109,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
         <p role="status" className="text-sm text-muted">พบ {results.length} รายการ</p>
         <Link href="/saved-searches" className="text-xs underline underline-offset-4">การค้นหาที่บันทึกไว้ ↗</Link>
       </div>
-      <form action={saveSearch} className="mt-4 flex flex-wrap items-center gap-2 border-y border-black/10 bg-transparent py-3">
+      <form action={saveSearch} className="mt-4 flex flex-wrap items-center gap-3 border-b border-black/10 py-3">
         <input type="hidden" name="q" value={filters.q} />
         <input type="hidden" name="category" value={filters.category} />
         <input type="hidden" name="brand" value={filters.brand} />
@@ -119,7 +117,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
         <input type="hidden" name="min" value={filters.min} />
         <input type="hidden" name="max" value={filters.max} />
         <p className="mr-auto text-xs text-muted">เก็บตัวกรองนี้ไว้ และรับแจ้งเตือนเมื่อมีสินค้าใหม่ตรงกัน</p>
-        <button type="submit" className="min-h-10 bg-ink px-4 py-2 text-xs text-ivory">บันทึกการค้นหา ♡</button>
+        <button type="submit" className="min-h-10 bg-transparent px-3 py-2 text-xs font-medium underline underline-offset-4 hover:text-[#788d00]">บันทึกการค้นหา ♡</button>
       </form>
 
       {results.length === 0 ? (
