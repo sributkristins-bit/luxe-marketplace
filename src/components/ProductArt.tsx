@@ -141,7 +141,7 @@ export function CategoryIcon({
 
 export function ProductArt({ category, label }: { category: CategorySlug; label: string }) {
   return (
-    <div className="flex h-full w-full items-center justify-center bg-[#faf8f1] p-4 text-[#171615]">
+    <div className="flex h-full w-full items-center justify-center text-[#171615]">
       <CategoryIcon
         category={category}
         label={label}
