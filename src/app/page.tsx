@@ -84,10 +84,10 @@ export default async function HomePage() {
           <div className="flex items-end justify-between gap-4"><div><p className="text-[10px] font-bold tracking-[0.25em] text-muted">PICK YOUR PLAYGROUND</p><h2 id="categories" className="mt-3 text-3xl font-black tracking-[-0.06em] sm:text-5xl">SHOP BY CATEGORY<span className="text-[#8aa51e]">.</span></h2></div><Link href="/products" className="text-xs font-bold underline decoration-2 underline-offset-4">ALL ITEMS ↗</Link></div>
           <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5">
             {categories.map((category, index) => (
-              <Link key={category.slug} href={`/category/${category.slug}`} className={`group flex min-h-32 flex-col justify-between p-3 transition duration-300 hover:-translate-y-1 sm:min-h-40 sm:p-4 ${index % 3 === 1 ? "bg-[#d6ff3f] text-black" : "bg-[#202020] text-white hover:bg-black"}`}>
-                <div className="flex items-center justify-between"><span className="text-[10px] font-bold tracking-widest opacity-55">0{index + 1} / CATEGORY</span><span className="text-xl transition-transform group-hover:translate-x-1 group-hover:-translate-y-1">↗</span></div>
-                <div className={`flex h-14 w-14 items-center justify-center sm:h-16 sm:w-16 ${index % 3 === 1 ? "text-black" : "text-white"}`}><CategoryIcon category={category.slug} label={category.nameTh} className="h-full w-full" /></div>
-                <div><span className="block text-xl font-black leading-none tracking-[-0.06em] sm:text-2xl">{category.nameEn}</span><span className="mt-2 block text-xs opacity-65">{category.nameTh}</span></div>
+              <Link key={category.slug} href={`/category/${category.slug}`} className={`group flex min-h-28 flex-col justify-between p-2.5 transition duration-300 hover:-translate-y-1 sm:min-h-32 sm:p-3 ${index % 3 === 1 ? "bg-[#d6ff3f] text-black" : "bg-[#202020] text-white hover:bg-black"}`}>
+                <div className="flex items-center justify-between"><span className="text-[9px] font-bold tracking-widest opacity-55">0{index + 1} / CATEGORY</span><span className="text-xl transition-transform group-hover:translate-x-1 group-hover:-translate-y-1">↗</span></div>
+                <div className={`flex h-11 w-11 items-center justify-center sm:h-12 sm:w-12 ${index % 3 === 1 ? "text-black" : "text-white"}`}><CategoryIcon category={category.slug} label={category.nameTh} className="h-full w-full" /></div>
+                <div><span className="block text-lg font-black leading-none tracking-[-0.06em] sm:text-xl">{category.nameEn}</span><span className="mt-1.5 block text-[11px] opacity-65">{category.nameTh}</span></div>
               </Link>
             ))}
           </div>
