@@ -1,9 +1,25 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { createAuthClient } from "@/lib/auth";
 import { registerWithEmail, startSocialRegistration } from "../actions";
 
 const field = "mt-1 w-full border border-line bg-white px-4 py-3 text-base text-ink";
 export default async function SellerRegistration({ searchParams }: { searchParams: Promise<{ message?: string }> }) {
   const { message } = await searchParams;
+  const supabase = await createAuthClient();
+  if (supabase) {
+    const { data: auth } = await supabase.auth.getClaims();
+    const userId = auth?.claims?.sub as string | undefined;
+    if (userId) {
+      const [{ data: profile }, { data: seller }] = await Promise.all([
+        supabase.from("user_profiles").select("account_role").eq("user_id", userId).maybeSingle(),
+        supabase.from("sellers").select("id").eq("id", userId).maybeSingle(),
+      ]);
+      if (seller && ["seller", "admin"].includes(profile?.account_role ?? "")) {
+        redirect("/sell");
+      }
+    }
+  }
   return <section className="mx-auto w-full max-w-xl px-3 py-8 sm:px-4 sm:py-16">
     <Link href="/register/buyer" className="text-xs underline underline-offset-4">สมัครเป็นผู้ซื้อแทน</Link>
     <p className="mt-8 text-xs tracking-[0.25em] text-muted">LUXE MARKET / SELLER</p>
