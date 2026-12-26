@@ -20,24 +20,24 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   const results = filterProducts(all, { ...filters, category: slug });
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-12">
-      <p className="text-xs tracking-[0.3em] text-muted">{category.nameEn.toUpperCase()}</p>
+    <section className="mx-auto max-w-[1440px] px-4 py-10 sm:px-8 md:px-12 md:py-14">
+      <p className="text-[10px] uppercase tracking-[0.22em] text-[#888]">{category.nameEn.toUpperCase()}</p>
       <div className="mt-3 flex items-center gap-4">
-        <CategoryIcon category={category.slug} label={category.nameTh} className="h-14 w-14" />
-        <h1 className="font-display text-5xl">{category.nameTh}</h1>
+        <CategoryIcon category={category.slug} label={category.nameTh} className="h-10 w-10 text-[#777]" />
+        <h1 className="text-4xl font-semibold tracking-[-0.07em] sm:text-6xl">{category.nameTh}</h1>
       </div>
 
-      <nav aria-label="หมวดหมู่" className="mt-8 grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6">
+      <nav aria-label="หมวดหมู่" className="mt-8 flex flex-wrap gap-x-5 gap-y-3 border-y border-black/10 py-4">
         {categories.map((c) => (
           <Link key={c.slug} href={`/category/${c.slug}`} aria-current={c.slug === slug ? "page" : undefined}
-            className={`flex min-h-20 flex-col items-center justify-center gap-1.5 border px-2 py-3 text-center text-[10px] ${c.slug === slug ? "border-ink bg-ink text-ivory" : "border-line"}`}>
+            className={`border-b-2 pb-2 text-[10px] transition ${c.slug === slug ? "border-[#a7c900] font-semibold text-black" : "border-transparent text-[#888] hover:text-black"}`}>
             <CategoryIcon category={c.slug} label="" className="h-7 w-7" />
             <span>{c.nameTh}</span>
           </Link>
         ))}
       </nav>
 
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-y border-line py-4 text-sm">
+      <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-b border-black/10 py-4 text-xs">
         <nav aria-label="เรียงตาม" className="flex flex-wrap gap-4">
           {Object.entries(sortOptions).map(([value, label]) => (
             <Link key={value} href={`/category/${slug}?sort=${value}`}
@@ -53,7 +53,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
       {results.length === 0 ? (
         <p className="py-16 text-center">ยังไม่มีสินค้าในหมวดนี้</p>
       ) : (
-        <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4">
+        <div className="mt-7 grid grid-cols-2 gap-x-4 gap-y-9 sm:gap-x-6 lg:grid-cols-4">
           {results.map((p) => <ProductCard key={p.id} product={p} />)}
         </div>
       )}
