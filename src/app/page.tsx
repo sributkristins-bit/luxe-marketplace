@@ -114,9 +114,9 @@ export default async function HomePage() {
               </div>
             </div>
             <div>
-              <div className="flex items-end justify-between gap-3 border-b-2 border-black pb-4"><div><p className="text-[10px] font-black tracking-[0.22em]">FOR THE SELLER</p><h3 className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">GIVE IT A NEW STORY.</h3></div><Link href="/register/seller" className="shrink-0 text-xs font-black underline underline-offset-4">START SELLING ↗</Link></div>
+              <div className="flex items-end justify-between gap-3 border-b-2 border-black pb-4"><div><p className="text-[10px] font-black tracking-[0.22em]">FOR THE SELLER</p><h3 className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">GIVE IT A NEW STORY.</h3></div><Link href="/sell/start" className="shrink-0 text-xs font-black underline underline-offset-4">START SELLING ↗</Link></div>
               <div className="mt-2 grid gap-0">
-                {[["01","CREATE YOUR STORE","สมัครบัญชีผู้ขาย พร้อมกรอกข้อมูลร้านค้าและข้อมูลติดต่อที่จำเป็น"],["02","LIST YOUR ITEM","เพิ่มแบรนด์ รุ่น ราคา สภาพสินค้า และภาพถ่ายจริง รวมถึงภาพตำหนิ"],["03","MANAGE YOUR LISTINGS","ติดตามสถานะและแก้ไขรายละเอียดประกาศสินค้าผ่านหน้าจัดการร้าน"],["04","CONNECT WITH BUYERS","ตอบคำถามผ่านแชท และติดตามรายการซื้อขายจากบัญชีผู้ขาย"]].map(([number,title,description])=><div key={number} className="border-b border-black/70 py-4"><span className="text-xs font-bold">{number} /</span><h4 className="mt-2 text-lg font-black">{title}</h4><p className="mt-1 text-sm leading-7">{description}</p></div>)}
+                {[["01","CREATE YOUR STORE","ใช้บัญชีสมาชิกเดิม ยืนยันข้อมูลร้านและผู้ติดต่อเพื่อเปิดสิทธิ์ผู้ขาย"],["02","LIST YOUR ITEM","เพิ่มแบรนด์ รุ่น ราคา สภาพสินค้า และภาพถ่ายจริง รวมถึงภาพตำหนิ"],["03","MANAGE YOUR LISTINGS","ติดตามสถานะและแก้ไขรายละเอียดประกาศสินค้าผ่านหน้าจัดการร้าน"],["04","CONNECT WITH BUYERS","ตอบคำถามผ่านแชท และติดตามรายการซื้อขายจากบัญชีผู้ขาย"]].map(([number,title,description])=><div key={number} className="border-b border-black/70 py-4"><span className="text-xs font-bold">{number} /</span><h4 className="mt-2 text-lg font-black">{title}</h4><p className="mt-1 text-sm leading-7">{description}</p></div>)}
               </div>
             </div>
           </div>
