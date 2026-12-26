@@ -79,6 +79,29 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
               </Link>
             </div>
           )}
+          {accountRole === "seller" && (
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link href="/sell" className="inline-block bg-ink px-6 py-3 text-sm text-ivory">
+                จัดการสินค้า / Seller Studio
+              </Link>
+              <Link href="/sell/dashboard" className="inline-block border border-ink px-6 py-3 text-sm text-ink">
+                ดูแดชบอร์ดผู้ขาย
+              </Link>
+              <Link href="/sell/store" className="inline-block border border-line px-6 py-3 text-sm text-ink">
+                ตั้งค่าหน้าร้าน
+              </Link>
+            </div>
+          )}
+          {accountRole === "buyer" && (
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link href="/products" className="inline-block bg-ink px-6 py-3 text-sm text-ivory">
+                เลือกชมสินค้า
+              </Link>
+              <Link href="/register/seller" className="inline-block border border-ink px-6 py-3 text-sm text-ink">
+                สมัครเป็นผู้ขาย
+              </Link>
+            </div>
+          )}
           <form action={signOut}>
             <button type="submit" className={button}>ออกจากระบบ</button>
           </form>
