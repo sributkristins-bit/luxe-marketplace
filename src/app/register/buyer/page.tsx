@@ -18,9 +18,10 @@ export default async function BuyerRegistration({ searchParams }: { searchParams
       <button className="min-h-12 bg-ink px-5 py-3 text-sm text-ivory">สมัครสมาชิกผู้ซื้อ</button>
     </form>
     <div className="my-6 flex items-center gap-3 text-xs text-muted"><span className="h-px flex-1 bg-line"/>หรือสมัครด้วย<span className="h-px flex-1 bg-line"/></div>
-    <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-      {["google","facebook","line"].map(provider => <form action={startSocialRegistration} key={provider}><input type="hidden" name="role" value="buyer"/><input type="hidden" name="provider" value={provider}/><button className="w-full border border-line px-3 py-3 text-sm capitalize">{provider === "google" ? "Google" : provider === "facebook" ? "Facebook" : "LINE"}</button></form>)}
-    </div>
+    <form action={startSocialRegistration}>
+      <input type="hidden" name="role" value="buyer"/>
+      <button name="provider" value="google" className="min-h-12 w-full border border-line bg-white px-4 py-3 text-sm text-ink">Continue with Google</button>
+    </form>
     <p className="mt-8 text-center text-sm text-muted">มีบัญชีแล้ว? <Link href="/login" className="underline">เข้าสู่ระบบ</Link></p>
   </section>;
 }
