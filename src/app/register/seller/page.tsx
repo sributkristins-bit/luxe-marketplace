@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createAuthClient } from "@/lib/auth";
-import { registerWithEmail, startSocialRegistration } from "../actions";
+import { registerWithEmail } from "../actions";
 
 const field = "mt-1 w-full border border-line bg-white px-4 py-3 text-base text-ink";
 export default async function SellerRegistration({ searchParams }: { searchParams: Promise<{ message?: string }> }) {
@@ -35,15 +35,6 @@ export default async function SellerRegistration({ searchParams }: { searchParam
       <label className="text-sm">อีเมล<input name="email" type="email" required autoComplete="email" className={field}/></label>
       <label className="text-sm">รหัสผ่าน (อย่างน้อย 8 ตัว)<input name="password" type="password" minLength={8} required autoComplete="new-password" className={field}/></label>
       <button className="min-h-12 bg-ink px-5 py-3 text-sm text-ivory">ลงทะเบียนผู้ขาย</button>
-    </form>
-    <p className="my-5 text-center text-xs text-muted">หรือสมัครด้วย Social Media</p>
-    <form action={startSocialRegistration} className="grid gap-3">
-      <input type="hidden" name="role" value="seller"/>
-      <label className="text-sm">ชื่อร้านค้า<input name="shopName" required minLength={2} maxLength={50} className={field}/></label>
-      <label className="text-sm">จังหวัด<input name="province" required minLength={2} maxLength={50} className={field}/></label>
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-        {["google","facebook","line"].map(provider => <button key={provider} name="provider" value={provider} className="w-full border border-line px-3 py-3 text-sm capitalize">{provider === "google" ? "Google" : provider === "facebook" ? "Facebook" : "LINE"}</button>)}
-      </div>
     </form>
     <p className="mt-8 text-center text-sm text-muted">มีบัญชีแล้ว? <Link href="/login" className="underline">เข้าสู่ระบบ</Link></p>
   </section>;
