@@ -46,8 +46,9 @@ export async function GET(request: NextRequest) {
   }
 
   // Allow only this fixed internal destination; never accept an arbitrary redirect URL.
-  if (url.searchParams.get("next") === "/reset-password") {
-    return NextResponse.redirect(new URL("/reset-password", url.origin));
+  const next = url.searchParams.get("next");
+  if (next === "/reset-password" || next === "/sell/start") {
+    return NextResponse.redirect(new URL(next, url.origin));
   }
 
   if (accountRole === "admin") {
