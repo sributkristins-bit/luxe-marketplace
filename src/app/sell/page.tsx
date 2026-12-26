@@ -66,7 +66,7 @@ export default async function SellPage({
     throw new Error("อ่านข้อมูลผู้ขายไม่สำเร็จ กรุณาตรวจสอบ Migration ของ LUXE MARKET");
   }
 
-  if (profileResult.data?.account_role !== "seller" || !sellerResult.data) {
+  if (!["seller", "admin"].includes(profileResult.data?.account_role ?? "") || !sellerResult.data) {
     return (
       <section className="mx-auto max-w-xl px-4 py-24 text-center">
         <h1 className="font-display text-4xl">เปิดร้านค้ากับ LUXE MARKET</h1>
