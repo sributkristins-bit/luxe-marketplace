@@ -1,17 +1,17 @@
 import { BrandsExplorer } from "@/components/BrandsExplorer";
-import { brandGroups, allBrands } from "@/lib/brands";
+import { brandGroups, allBrands, brandKey } from "@/lib/brands";
 import { getAllProducts } from "@/lib/repository";
 
 export const revalidate = 60;
 
 export default async function BrandsPage() {
   const products = await getAllProducts();
-  const known = new Set(allBrands.map((brand) => brand.toLocaleLowerCase()));
+  const known = new Set(allBrands.map(brandKey));
   const customCounts = new Map<string, number>();
 
   for (const product of products) {
     const name = product.brand.trim();
-    if (!name || known.has(name.toLocaleLowerCase())) continue;
+    if (!name || known.has(brandKey(name))) continue;
     customCounts.set(name, (customCounts.get(name) ?? 0) + 1);
   }
 
