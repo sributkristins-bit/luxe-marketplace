@@ -117,9 +117,11 @@ export function CategoryIcon({
 
       {category === "home-lifestyle" && (
         <>
-          <path d="M45 48h70l-8 19q-2 6 2 11l19 44q5 13-10 13H42q-15 0-10-13l19-44q4-5 2-11z" />
-          <path d="M45 48h70M53 82q27 11 54 0" strokeWidth="2.4" />
-          <path d="M80 48V27m-9 0h18" strokeWidth="2.5" />
+          <path d="M46 28h68l-13 39H59z" />
+          <path d="M80 67v50" />
+          <path d="M65 117h30" />
+          <path d="M54 128q26-12 52 0l8 7H46z" />
+          <path d="M46 28h68" strokeWidth="2.4" />
         </>
       )}
 
@@ -139,7 +141,7 @@ export function CategoryIcon({
 
 export function ProductArt({ category, label }: { category: CategorySlug; label: string }) {
   return (
-    <div className="flex h-full w-full items-center justify-center bg-[#faf8f1] p-4">
+    <div className="flex h-full w-full items-center justify-center bg-[#faf8f1] p-4 text-[#171615]">
       <CategoryIcon
         category={category}
         label={label}
