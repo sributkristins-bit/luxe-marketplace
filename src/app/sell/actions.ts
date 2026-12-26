@@ -21,7 +21,7 @@ async function requireSellerAccount(supabase: AuthClient, userId: string, destin
     .maybeSingle();
 
   if (profileError) redirect(`${destination}?message=failed`);
-  if (profile?.account_role !== "seller") redirect("/register/seller?message=seller_required");
+  if (profile?.account_role !== "seller" && profile?.account_role !== "admin") redirect("/register/seller?message=seller_required");
 
   const { data: seller, error: sellerError } = await supabase
     .from("sellers")
