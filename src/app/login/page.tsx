@@ -1,6 +1,5 @@
 import { signIn, signOut, signUp } from "./actions";
 import Link from "next/link";
-import { startSocialLogin } from "@/app/register/actions";
 import { createAuthClient } from "@/lib/auth";
 
 const messages: Record<string, string> = {
@@ -90,12 +89,6 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <div className="mt-5 flex flex-wrap gap-x-6 gap-y-3 text-sm">
             <Link href="/forgot-password" className="underline underline-offset-4">ลืมรหัสผ่าน / ตั้งรหัสใหม่</Link>
             <Link href="/resend-confirmation" className="underline underline-offset-4">ยังไม่ได้ยืนยันอีเมล? ส่งอีกครั้ง</Link>
-          </div>
-          <div className="mt-6">
-            <p className="text-center text-xs text-muted">เข้าสู่ระบบด้วย Social Media</p>
-            <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
-              {["google","facebook","line"].map(provider => <form action={startSocialLogin} key={provider}><button name="provider" value={provider} className="w-full border border-line px-3 py-3 text-sm">{provider === "google" ? "Google" : provider === "facebook" ? "Facebook" : "LINE"}</button></form>)}
-            </div>
           </div>
           <div className="mt-6 flex flex-wrap gap-5 text-sm"><Link className="underline underline-offset-4" href="/register/buyer">สมัครผู้ซื้อ</Link><Link className="underline underline-offset-4" href="/register/seller">สมัครผู้ขาย</Link></div>
 
