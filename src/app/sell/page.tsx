@@ -10,6 +10,7 @@ import { getCategories } from "@/lib/repository";
 
 const messages: Record<string, string> = {
   submitted: "บันทึกประกาศแล้ว ดูสถานะได้ในรายการสินค้าของฉัน",
+  seller_enabled: "เปิดสิทธิ์ผู้ขายเรียบร้อยแล้ว เริ่มลงสินค้าได้เลย",
   invalid: "ข้อมูลไม่ครบหรือไม่ถูกต้อง ตรวจอีกครั้ง",
   image: "รูปต้องเป็น JPG, PNG หรือ WEBP และไม่เกิน 5 MB",
   image_limit: "ภาพรายละเอียดรวมได้ไม่เกิน 4 ภาพต่อสินค้า",
@@ -51,7 +52,7 @@ export default async function SellPage({
       <section className="mx-auto max-w-xl px-4 py-32 text-center">
         <h1 className="font-display text-3xl sm:text-4xl">ลงขายสินค้า</h1>
         <p className="mt-4 text-muted">กรุณาเข้าสู่ระบบก่อนลงขาย</p>
-        <Link href="/login" className="mt-8 inline-block bg-ink px-8 py-4 text-sm text-ivory">
+        <Link href="/login?next=/sell/start" className="mt-8 inline-block bg-ink px-8 py-4 text-sm text-ivory">
           เข้าสู่ระบบ / สมัครสมาชิก
         </Link>
       </section>
@@ -80,8 +81,8 @@ export default async function SellPage({
         <p className="mt-4 text-sm leading-7 text-muted">
           การลงขายสินค้าและจัดการหน้าร้านสงวนไว้สำหรับบัญชีผู้ขาย
         </p>
-        <Link href="/register/seller" className="mt-7 inline-block bg-ink px-6 py-3 text-sm text-ivory">
-          ลงทะเบียนผู้ขาย
+        <Link href="/sell/start" className="mt-7 inline-block bg-ink px-6 py-3 text-sm text-ivory">
+          เปิดสิทธิ์ผู้ขาย
         </Link>
       </section>
     );
