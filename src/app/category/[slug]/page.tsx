@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProductCard } from "@/components/ProductCard";
-import { CategoryIcon } from "@/components/ProductArt";
+
 import { filterProducts, parseFilters, sortOptions, type SearchParams } from "@/lib/filter";
 import { getAllProducts, getCategories } from "@/lib/repository";
 
@@ -22,17 +22,13 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   return (
     <section className="mx-auto max-w-[1440px] px-4 py-10 sm:px-8 md:px-12 md:py-14">
       <p className="text-[10px] uppercase tracking-[0.22em] text-[#888]">{category.nameEn.toUpperCase()}</p>
-      <div className="mt-3 flex items-center gap-4">
-        <CategoryIcon category={category.slug} label={category.nameTh} className="h-10 w-10 text-[#777]" />
-        <h1 className="text-4xl font-semibold tracking-[-0.07em] sm:text-6xl">{category.nameTh}</h1>
-      </div>
+      <div className="mt-3 flex flex-wrap items-end justify-between gap-4"><h1 className="text-4xl font-semibold tracking-[-0.07em] sm:text-6xl">{category.nameTh}</h1><p className="text-xs text-[#888]">{results.length} pieces</p></div>
 
       <nav aria-label="หมวดหมู่" className="mt-8 flex flex-wrap gap-x-5 gap-y-3 border-y border-black/10 py-4">
         {categories.map((c) => (
           <Link key={c.slug} href={`/category/${c.slug}`} aria-current={c.slug === slug ? "page" : undefined}
-            className={`border-b-2 pb-2 text-[10px] transition ${c.slug === slug ? "border-[#a7c900] font-semibold text-black" : "border-transparent text-[#888] hover:text-black"}`}>
-            <CategoryIcon category={c.slug} label="" className="h-7 w-7" />
-            <span>{c.nameTh}</span>
+            className={`inline-flex items-center border-b pb-2 text-[11px] transition ${c.slug === slug ? "border-black font-semibold text-black" : "border-transparent text-[#888] hover:border-black/40 hover:text-black"}`}>
+            {c.nameTh}
           </Link>
         ))}
       </nav>
