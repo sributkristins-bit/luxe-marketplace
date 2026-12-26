@@ -53,7 +53,7 @@ const toProduct = (row: ProductRow): ProductWithSeller => ({
   sellerId: row.seller_id,
   availability: row.availability ?? "available",
   conditionNotes: row.condition_notes ?? "",
-  additionalImageUrls: (row.additional_image_paths ?? []).map((path) => `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/product-images/${path}`),
+  additionalImageUrls: (row.additional_image_paths ?? []).map((path) => path.startsWith("http://") || path.startsWith("https://") ? path : `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/product-images/${path}`),
   listedAt: row.listed_at,
   imageUrl:
     row.image_url ??
