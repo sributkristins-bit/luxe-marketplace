@@ -48,15 +48,16 @@ export function CategoryIcon({
   );
 }
 
-export function ProductArt({ category: _category, label: _label }: { category: CategorySlug; label: string }) {
+export function ProductArt({ category, label }: { category: CategorySlug; label: string }) {
   return (
-    <div
-      aria-label="No product photo available"
-      className="flex h-full w-full items-center justify-center bg-[#f2f2ef]"
-    >
-      <span className="text-[9px] font-medium uppercase tracking-[0.24em] text-[#b8b8b1]">
-        LUXE MARKET
+    <div className="flex h-full w-full flex-col items-center justify-center bg-[#f4f4f1] text-[#777]">
+      <span className="font-serif text-[clamp(3rem,10vw,7rem)] font-medium leading-none tracking-[-0.1em] text-[#c5c5bd]">
+        {categoryInitials[category]}
       </span>
+      <span className="mt-5 max-w-[80%] text-center text-[9px] font-medium uppercase tracking-[0.2em] text-[#888]">
+        {categoryNames[category]}
+      </span>
+      {label && <span className="mt-2 max-w-[80%] truncate text-center text-[10px] text-[#aaa]">{label}</span>}
     </div>
   );
 }
