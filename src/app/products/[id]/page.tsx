@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { startChat } from "@/app/chat/actions";
 import { ProductArt } from "@/components/ProductArt";
+import { ProductGallery } from "@/components/ProductGallery";
 import { ProductCard } from "@/components/ProductCard";
 import { SubmitButton } from "@/components/SubmitButton";
 import { availabilityLabel, conditionLabel, formatThb } from "@/lib/format";
@@ -60,17 +61,12 @@ export default async function ProductPage({
       </Link>
 
       <div className="mt-6 grid min-w-0 gap-6 sm:mt-8 sm:gap-10 md:grid-cols-2">
-        <div className="relative aspect-[4/5] min-w-0 overflow-hidden bg-offwhite p-4 text-charcoal sm:p-8 md:p-10">
+        <div className="min-w-0">
           {product.imageUrl ? (
-            <img src={product.imageUrl} alt={product.title} className="h-full w-full object-contain" />
+            <ProductGallery images={[product.imageUrl, ...(product.additionalImageUrls ?? [])]} title={product.title} />
           ) : (
-            <ProductArt category={product.category} label={product.title} />
-          )}
-          {product.additionalImageUrls && product.additionalImageUrls.length > 0 && (
-            <div className="mt-3 grid grid-cols-2 gap-3">
-              {product.additionalImageUrls.map((url, index) => (
-                <img key={url} src={url} alt={`ภาพรายละเอียดและตำหนิสินค้า ${index + 1}`} className="aspect-square w-full bg-white object-contain p-2" loading="lazy" />
-              ))}
+            <div className="relative aspect-[4/5] overflow-hidden bg-offwhite p-4 text-charcoal sm:p-8 md:p-10">
+              <ProductArt category={product.category} label={product.title} />
             </div>
           )}
         </div>
