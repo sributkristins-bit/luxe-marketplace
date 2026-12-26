@@ -3,7 +3,7 @@ import { CategoryIcon } from "@/components/ProductArt";
 import { ProductCard } from "@/components/ProductCard";
 import { filterProducts, parseFilters, sortOptions, type SearchParams } from "@/lib/filter";
 import { conditionLabel } from "@/lib/format";
-import { allBrands, brandGroups } from "@/lib/brands";
+import { allBrands, brandGroups, brandKey } from "@/lib/brands";
 import { getAllProducts, getCategories } from "@/lib/repository";
 import { saveSearch } from "@/app/saved-searches/actions";
 
@@ -16,7 +16,10 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
   const [all, categories] = await Promise.all([getAllProducts(), getCategories()]);
   const results = filterProducts(all, filters);
   const inventoryBrands = Array.from(new Set(all.map((product) => product.brand).filter(Boolean))).sort();
-  const customBrands = inventoryBrands.filter((brand) => !allBrands.includes(brand));
+  const knownBrands = new Set(allBrands.map(brandKey));
+  const customBrands = Array.from(new Map(inventoryBrands
+    .filter((brand) => !knownBrands.has(brandKey(brand)))
+    .map((brand) => [brandKey(brand), brand])).values());
 
   return (
     <section className="mx-auto w-full max-w-6xl px-3 py-8 sm:px-6 sm:py-12">
