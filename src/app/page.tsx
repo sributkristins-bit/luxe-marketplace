@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CategoryIcon, ProductArt } from "@/components/ProductArt";
+import { ProductArt } from "@/components/ProductArt";
 import { ProductCard } from "@/components/ProductCard";
 import { getCategories, getLatestProducts } from "@/lib/repository";
 import { supabase } from "@/lib/supabase";
@@ -61,10 +61,9 @@ export default async function HomePage() {
 
       <section aria-labelledby="categories" className="mx-auto max-w-[1440px] px-4 py-14 sm:px-8 md:px-12 md:py-20">
         <div className="flex items-end justify-between gap-4"><div><p className="text-[10px] uppercase tracking-[0.24em] text-[#888]">Browse your way</p><h2 id="categories" className="mt-2 text-3xl font-semibold tracking-[-0.06em] sm:text-5xl">Shop by category</h2></div><Link href="/products" className="text-[10px] font-semibold uppercase tracking-[0.14em] underline underline-offset-4">View all ↗</Link></div>
-        <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-7 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-          {categories.map((category) => <Link key={category.slug} href={`/category/${category.slug}`} className="group flex items-center gap-3 border-b border-black/10 pb-4 transition hover:border-[#a7c900]">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#f0f0ed] text-[#555] transition group-hover:bg-[#eaf3c5]"><CategoryIcon category={category.slug} label={category.nameTh} className="h-7 w-7"/></span>
-            <span className="min-w-0"><span className="block text-sm font-medium leading-tight">{category.nameTh}</span><span className="mt-1 block text-[9px] uppercase tracking-[0.12em] text-[#999]">{category.nameEn}</span></span>
+        <div className="mt-8 grid grid-cols-2 gap-x-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+          {categories.map((category) => <Link key={category.slug} href={`/category/${category.slug}`} className="group flex min-h-16 items-center justify-between border-b border-black/10 py-4 transition hover:border-[#a7c900]">
+            <span className="min-w-0"><span className="block text-sm font-medium leading-tight">{category.nameTh}</span><span className="mt-1 block text-[9px] uppercase tracking-[0.12em] text-[#999]">{category.nameEn}</span></span><span className="text-lg text-[#aaa] transition group-hover:translate-x-1 group-hover:text-black">↗</span>
           </Link>)}
         </div>
       </section>
