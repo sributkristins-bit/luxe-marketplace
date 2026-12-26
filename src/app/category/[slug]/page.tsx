@@ -23,7 +23,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
     <section className="mx-auto max-w-6xl px-4 py-12">
       <p className="text-xs tracking-[0.3em] text-muted">{category.nameEn.toUpperCase()}</p>
       <div className="mt-3 flex items-center gap-3">
-        <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#faf8f1] p-1.5 text-[#171615]"><CategoryIcon category={category.slug} label={category.nameTh} className="h-full w-full" /></span>
+        <span className="flex h-12 w-12 items-center justify-center text-[#171615]"><CategoryIcon category={category.slug} label={category.nameTh} className="h-full w-full" /></span>
         <h1 className="font-display text-5xl">{category.nameTh}</h1>
       </div>
 
