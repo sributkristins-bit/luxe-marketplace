@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MobileMenu } from "@/components/MobileMenu";
 import { getAdminContext } from "@/lib/admin";
 
 const links = [
@@ -57,21 +58,7 @@ export async function Header() {
             </Link>
           ))}
         </nav>
-        <details className="relative z-50 shrink-0 xl:hidden">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center border-2 border-black px-3 py-2 text-xs font-black">MENU +</summary>
-          <nav aria-label="เมนูมือถือ" className="absolute right-0 z-50 mt-2 flex max-h-[min(72dvh,34rem)] w-[min(18rem,calc(100vw-1.5rem))] flex-col overflow-y-auto overscroll-contain border-2 border-black bg-[#faf9f6] p-2 text-xs font-bold shadow-xl">
-            {visibleLinks.map((link) => (
-              <Link key={link.href} href={link.href} className="flex min-h-11 items-center justify-between gap-3 px-3 py-3 transition hover:bg-[#d6ff3f]">
-                <span>{link.label}</span>
-                {link.href === "/notifications" && unreadCount > 0 && (
-                  <span aria-label={`${unreadCount} รายการยังไม่อ่าน`} className="inline-flex min-w-5 items-center justify-center rounded-full bg-[#d6ff3f] px-2 py-1 text-[10px] leading-none text-black">
-                    {unreadCount > 99 ? "99+" : unreadCount}
-                  </span>
-                )}
-              </Link>
-            ))}
-          </nav>
-        </details>
+        <MobileMenu links={visibleLinks} unreadCount={unreadCount} />
       </div>
     </header>
   );
