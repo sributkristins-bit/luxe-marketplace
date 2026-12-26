@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createAuthClient } from "@/lib/auth";
-import { registerWithEmail } from "../actions";
+import { registerWithEmail, startSocialRegistration } from "../actions";
 
 const field = "mt-1 w-full border border-line bg-white px-4 py-3 text-base text-ink";
 export default async function SellerRegistration({ searchParams }: { searchParams: Promise<{ message?: string }> }) {
@@ -36,6 +36,15 @@ export default async function SellerRegistration({ searchParams }: { searchParam
       <label className="text-sm">รหัสผ่าน (อย่างน้อย 8 ตัว)<input name="password" type="password" minLength={8} required autoComplete="new-password" className={field}/></label>
       <button className="min-h-12 bg-ink px-5 py-3 text-sm text-ivory">ลงทะเบียนผู้ขาย</button>
     </form>
+    <div className="mt-5 border border-line p-4 sm:p-5">
+      <p className="text-center text-xs text-muted">หรือสมัครด้วยบัญชี Google</p>
+      <form action={startSocialRegistration} className="mt-3 grid gap-3">
+        <input type="hidden" name="role" value="seller"/>
+        <label className="text-sm">ชื่อร้านค้า<input name="shopName" required minLength={2} maxLength={50} className={field}/></label>
+        <label className="text-sm">จังหวัด<input name="province" required minLength={2} maxLength={50} className={field}/></label>
+        <button name="provider" value="google" className="min-h-12 w-full border border-line bg-white px-4 py-3 text-sm text-ink">Continue with Google</button>
+      </form>
+    </div>
     <p className="mt-8 text-center text-sm text-muted">มีบัญชีแล้ว? <Link href="/login" className="underline">เข้าสู่ระบบ</Link></p>
   </section>;
 }
