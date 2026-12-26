@@ -59,7 +59,7 @@ export function ProductCard({ product }: { product: ProductWithSeller }) {
     <>
       <article className="group min-w-0">
         <div
-          className="relative aspect-[4/5] overflow-hidden bg-[#f4f4f1] p-3 sm:p-5"
+          className="relative aspect-[4/5] overflow-hidden border border-black/10 bg-[#f0efe9] p-4 transition-colors duration-300 group-hover:border-black sm:p-6"
           onMouseMove={handlePointerMove}
           onMouseLeave={resetTilt}
         >
@@ -81,20 +81,21 @@ export function ProductCard({ product }: { product: ProductWithSeller }) {
               <ProductArt category={product.category} label={product.title} />
             )}
           </div>
+          <span className="pointer-events-none absolute left-3 top-3 z-[2] bg-[#d6ff3f] px-2 py-1 text-[9px] font-black tracking-wider text-black">PRE-LOVED</span>
           <WishlistButton productId={product.id} />
           {product.availability && product.availability !== "available" && <span className="pointer-events-none absolute bottom-3 left-3 z-[2] bg-black px-3 py-1 text-[10px] font-bold text-white">{availabilityLabel[product.availability]}</span>}
           <button
             type="button"
             onClick={() => setQuickViewOpen(true)}
-            className="absolute bottom-3 right-3 z-[3] min-h-9 bg-white/95 px-3 py-2 text-[9px] font-medium tracking-[0.08em] text-black opacity-100 transition hover:bg-black hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black sm:opacity-0 sm:group-hover:opacity-100"
+            className="absolute bottom-3 right-3 z-[3] min-h-9 bg-white px-3 py-2 text-[10px] font-bold tracking-wider text-black shadow-sm transition hover:bg-[#d6ff3f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
             aria-label={`ดูสินค้า ${product.title} แบบย่อ`}
           >
             QUICK VIEW ↗
           </button>
         </div>
         <Link href={`/products/${product.id}`} onClick={trackClick} className="block">
-          <div className="mt-3 flex items-start justify-between gap-2"><div className="min-w-0"><p className="truncate text-[11px] font-semibold uppercase tracking-[0.08em]">{product.brand}</p><p className="mt-1 line-clamp-2 text-[11px] text-[#777]">{product.title}</p></div><p className="shrink-0 text-xs font-semibold">{formatThb(product.priceThb)}</p></div>
-          <p className="mt-2 text-[10px] tracking-wide text-[#888]">{conditionLabel[product.condition]} · {product.seller.displayName}{product.seller.isVerified ? " · ยืนยันแล้ว (ตัวอย่าง)" : ""}</p>
+          <div className="mt-3 flex items-start justify-between gap-2"><div className="min-w-0"><p className="truncate text-xs font-black uppercase tracking-[0.12em]">{product.brand}</p><p className="mt-1 line-clamp-2 text-xs text-muted">{product.title}</p></div><p className="shrink-0 text-sm font-black">{formatThb(product.priceThb)}</p></div>
+          <p className="mt-2 text-[10px] text-muted">{conditionLabel[product.condition]} · {product.seller.displayName}{product.seller.isVerified ? " · ยืนยันแล้ว (ตัวอย่าง)" : ""}</p>
         </Link>
       </article>
 
@@ -118,7 +119,7 @@ export function ProductCard({ product }: { product: ProductWithSeller }) {
             >
               ×
             </button>
-            <div className="flex aspect-[4/5] max-h-[58dvh] items-center justify-center bg-[#f0f0ed] p-6 sm:max-h-none sm:min-h-[420px] sm:p-8">
+            <div className="flex aspect-[4/5] max-h-[58dvh] items-center justify-center bg-[#f0efe9] p-6 sm:max-h-none sm:min-h-[420px] sm:p-8">
               {product.imageUrl && imageQuality !== "failed" ? (
                 <img src={product.imageUrl} alt={product.title} className="max-h-full max-w-full object-contain" />
               ) : (
@@ -126,10 +127,10 @@ export function ProductCard({ product }: { product: ProductWithSeller }) {
               )}
             </div>
             <div className="flex flex-col justify-center p-6 sm:p-8">
-              <p className="text-[10px] font-medium tracking-[0.16em] text-[#777]">LUXE MARKET / QUICK VIEW</p>
-              <h2 id={`quick-view-title-${product.id}`} className="mt-4 text-2xl font-semibold leading-tight tracking-[-0.04em]">{product.brand}</h2>
+              <p className="text-[10px] font-bold tracking-[0.2em] text-[#71851f]">LUXE MARKET / QUICK VIEW</p>
+              <h2 id={`quick-view-title-${product.id}`} className="mt-4 text-2xl font-black leading-tight">{product.brand}</h2>
               <p className="mt-2 text-sm leading-6 text-muted">{product.title}</p>
-              <p className="mt-5 text-xl font-semibold">{formatThb(product.priceThb)}</p>
+              <p className="mt-5 text-xl font-black">{formatThb(product.priceThb)}</p>
               <dl className="mt-6 divide-y divide-black/10 border-y border-black/10 text-xs">
                 <div className="flex justify-between gap-3 py-3"><dt className="text-muted">สภาพสินค้า</dt><dd>{conditionLabel[product.condition]}</dd></div>
                 <div className="flex justify-between gap-3 py-3"><dt className="text-muted">สถานะ</dt><dd>{availabilityLabel[product.availability ?? "available"]}</dd></div>
