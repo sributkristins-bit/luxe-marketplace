@@ -74,7 +74,7 @@ export default async function HomePage() {
         <div className="mt-4 flex flex-wrap items-center gap-2 text-[11px]"><span className="mr-1 font-bold tracking-widest text-muted">TRENDING:</span>{brandGroups.slice(0, 1).flatMap((group) => group.brands.slice(0, 4)).map((brand) => <Link key={brand} href={`/products?brand=${encodeURIComponent(brand)}`} className="border border-black/20 px-3 py-2 font-semibold transition hover:border-black hover:bg-[#d6ff3f]">{brand}</Link>)}</div>
       </section>
 
-      <section aria-labelledby="new-arrivals" className="mx-auto max-w-7xl px-4 py-14 sm:px-6 md:py-20 lg:px-8">
+      <section aria-labelledby="new-arrivals" className="mx-auto max-w-7xl px-4 py-10 sm:px-6 md:py-14 lg:px-8">
         <div className="flex items-end justify-between gap-4"><div><p className="text-[10px] font-bold tracking-[0.25em] text-muted">FRESH FINDS ONLY</p><h2 id="new-arrivals" className="mt-3 text-3xl font-black tracking-[-0.06em] sm:text-5xl">JUST DROPPED<span className="text-[#8aa51e]">.</span></h2></div><Link href="/products" className="text-xs font-bold underline decoration-2 underline-offset-4">VIEW ALL ↗</Link></div>
         {latest.length ? <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4">{latest.map((product) => <ProductCard key={product.id} product={product} />)}</div> : <p className="mt-8 border-y border-line py-14 text-center text-sm text-muted">ยังไม่มีสินค้าที่ลงประกาศในขณะนี้ กลับมาเยี่ยมชมอีกครั้งเร็ว ๆ นี้</p>}
       </section>
@@ -82,12 +82,12 @@ export default async function HomePage() {
       <section aria-labelledby="categories" className="bg-[#f0efe9]">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 md:py-20 lg:px-8">
           <div className="flex items-end justify-between gap-4"><div><p className="text-[10px] font-bold tracking-[0.25em] text-muted">PICK YOUR PLAYGROUND</p><h2 id="categories" className="mt-3 text-3xl font-black tracking-[-0.06em] sm:text-5xl">SHOP BY CATEGORY<span className="text-[#8aa51e]">.</span></h2></div><Link href="/products" className="text-xs font-bold underline decoration-2 underline-offset-4">ALL ITEMS ↗</Link></div>
-          <div className="mt-8 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+          <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5">
             {categories.map((category, index) => (
-              <Link key={category.slug} href={`/category/${category.slug}`} className={`group flex min-h-40 flex-col justify-between p-4 transition duration-300 hover:-translate-y-1 sm:min-h-52 sm:p-6 ${index % 3 === 1 ? "bg-[#d6ff3f] text-black" : "bg-[#202020] text-white hover:bg-black"}`}>
+              <Link key={category.slug} href={`/category/${category.slug}`} className={`group flex min-h-32 flex-col justify-between p-3 transition duration-300 hover:-translate-y-1 sm:min-h-40 sm:p-4 ${index % 3 === 1 ? "bg-[#d6ff3f] text-black" : "bg-[#202020] text-white hover:bg-black"}`}>
                 <div className="flex items-center justify-between"><span className="text-[10px] font-bold tracking-widest opacity-55">0{index + 1} / CATEGORY</span><span className="text-xl transition-transform group-hover:translate-x-1 group-hover:-translate-y-1">↗</span></div>
-                <div className={`flex h-20 w-20 items-center justify-center sm:h-24 sm:w-24 ${index % 3 === 1 ? "text-black" : "text-white"}`}><CategoryIcon category={category.slug} label={category.nameTh} className="h-full w-full" /></div>
-                <div><span className="block text-2xl font-black leading-none tracking-[-0.06em] sm:text-3xl">{category.nameEn}</span><span className="mt-2 block text-xs opacity-65">{category.nameTh}</span></div>
+                <div className={`flex h-14 w-14 items-center justify-center sm:h-16 sm:w-16 ${index % 3 === 1 ? "text-black" : "text-white"}`}><CategoryIcon category={category.slug} label={category.nameTh} className="h-full w-full" /></div>
+                <div><span className="block text-xl font-black leading-none tracking-[-0.06em] sm:text-2xl">{category.nameEn}</span><span className="mt-2 block text-xs opacity-65">{category.nameTh}</span></div>
               </Link>
             ))}
           </div>
