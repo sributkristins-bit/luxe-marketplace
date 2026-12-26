@@ -37,7 +37,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
             aria-current={filters.category === category.slug ? "page" : undefined}
             className={`shrink-0 inline-flex items-center gap-2 border py-2 pl-2 pr-4 text-xs transition ${filters.category === category.slug ? "border-black bg-black text-white" : "border-line bg-white hover:border-black"}`}
           >
-            <span className="flex h-10 w-10 items-center justify-center "><CategoryIcon category={category.slug} label={category.nameTh} className="h-full w-full" /></span>
+            <span className={`flex h-10 w-10 items-center justify-center ${filters.category === category.slug ? "text-white" : "text-black"}`}><CategoryIcon category={category.slug} label={category.nameTh} className="h-full w-full" /></span>
             <span>{category.nameTh}</span>
           </Link>
         ))}

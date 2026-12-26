@@ -40,7 +40,7 @@ export default async function HomePage() {
             {featured ? (
               <Link href={`/products/${featured.id}`} className="group block">
                 <div className="relative aspect-[4/5] overflow-hidden bg-[#292929] p-7 sm:p-10">
-                  {featured.imageUrl ? <img src={featured.imageUrl} alt={featured.title} className="h-full w-full object-contain transition duration-500 group-hover:scale-105" /> : <ProductArt category={featured.category} label={featured.title} />}
+                  {featured.imageUrl ? <img src={featured.imageUrl} alt={featured.title} className="h-full w-full object-contain transition duration-500 group-hover:scale-105" /> : <ProductArt category={featured.category} label={featured.title} className="text-white" />}
                   <span className="absolute bottom-4 left-4 bg-white px-3 py-2 text-[10px] font-bold tracking-widest text-black">JUST DROPPED / 001</span>
                 </div>
                 <div className="mt-4 flex items-start justify-between gap-4">
@@ -49,7 +49,7 @@ export default async function HomePage() {
                 </div>
               </Link>
             ) : (
-              <div className="flex aspect-[4/5] items-center justify-center bg-[#292929] p-12"><ProductArt category="bags" label="ภาพประกอบสินค้าแฟชั่น" /></div>
+              <div className="flex aspect-[4/5] items-center justify-center bg-[#292929] p-12"><ProductArt category="bags" label="ภาพประกอบสินค้าแฟชั่น" className="text-white" /></div>
             )}
             <span aria-hidden="true" className="absolute -bottom-8 -left-5 hidden rotate-[-90deg] text-[10px] font-bold tracking-[0.35em] text-white/35 md:block">LUXE MARKET / THAILAND</span>
           </div>
@@ -81,7 +81,7 @@ export default async function HomePage() {
             {categories.map((category, index) => (
               <Link key={category.slug} href={`/category/${category.slug}`} className={`group flex min-h-40 flex-col justify-between p-4 transition duration-300 hover:-translate-y-1 sm:min-h-52 sm:p-6 ${index % 3 === 1 ? "bg-[#d6ff3f] text-black" : "bg-[#202020] text-white hover:bg-black"}`}>
                 <div className="flex items-center justify-between"><span className="text-[10px] font-bold tracking-widest opacity-55">0{index + 1} / CATEGORY</span><span className="text-xl transition-transform group-hover:translate-x-1 group-hover:-translate-y-1">↗</span></div>
-                <div className="flex h-20 w-20 items-center justify-center sm:h-24 sm:w-24"><CategoryIcon category={category.slug} label={category.nameTh} className="h-full w-full" /></div>
+                <div className={`flex h-20 w-20 items-center justify-center sm:h-24 sm:w-24 ${index % 3 === 1 ? "text-black" : "text-white"}`}><CategoryIcon category={category.slug} label={category.nameTh} className="h-full w-full" /></div>
                 <div><span className="block text-2xl font-black leading-none tracking-[-0.06em] sm:text-3xl">{category.nameEn}</span><span className="mt-2 block text-xs opacity-65">{category.nameTh}</span></div>
               </Link>
             ))}

@@ -23,7 +23,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
     <section className="mx-auto max-w-6xl px-4 py-12">
       <p className="text-xs tracking-[0.3em] text-muted">{category.nameEn.toUpperCase()}</p>
       <div className="mt-3 flex items-center gap-3">
-        <span className="flex h-12 w-12 items-center justify-center "><CategoryIcon category={category.slug} label={category.nameTh} className="h-full w-full" /></span>
+        <span className="flex h-12 w-12 items-center justify-center text-ink"><CategoryIcon category={category.slug} label={category.nameTh} className="h-full w-full" /></span>
         <h1 className="font-display text-5xl">{category.nameTh}</h1>
       </div>
 
@@ -31,7 +31,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
         {categories.map((c) => (
           <Link key={c.slug} href={`/category/${c.slug}`} aria-current={c.slug === slug ? "page" : undefined}
             className={`inline-flex items-center gap-2 border px-2 py-2 ${c.slug === slug ? "border-ink bg-ink text-ivory" : "border-line"}`}>
-            <span className="flex h-9 w-9 items-center justify-center "><CategoryIcon category={c.slug} label={c.nameTh} className="h-full w-full" /></span>
+            <span className={`flex h-9 w-9 items-center justify-center ${c.slug === slug ? "text-ivory" : "text-ink"}`}><CategoryIcon category={c.slug} label={c.nameTh} className="h-full w-full" /></span>
             <span>{c.nameTh}</span>
           </Link>
         ))}
