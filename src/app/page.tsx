@@ -10,7 +10,7 @@ export const revalidate = 60;
 export default async function HomePage() {
   const [categories, latest, visits] = await Promise.all([
     getCategories(),
-    getLatestProducts(8),
+    getLatestProducts(12),
     supabase ? supabase.rpc("get_site_visit_count") : Promise.resolve({ data: null }),
   ]);
   const featured = latest[0];
@@ -74,6 +74,11 @@ export default async function HomePage() {
         <div className="mt-4 flex flex-wrap items-center gap-2 text-[11px]"><span className="mr-1 font-bold tracking-widest text-muted">TRENDING:</span>{brandGroups.slice(0, 1).flatMap((group) => group.brands.slice(0, 4)).map((brand) => <Link key={brand} href={`/products?brand=${encodeURIComponent(brand)}`} className="border border-black/20 px-3 py-2 font-semibold transition hover:border-black hover:bg-[#d6ff3f]">{brand}</Link>)}</div>
       </section>
 
+      <section aria-labelledby="new-arrivals" className="mx-auto max-w-7xl px-4 py-14 sm:px-6 md:py-20 lg:px-8">
+        <div className="flex items-end justify-between gap-4"><div><p className="text-[10px] font-bold tracking-[0.25em] text-muted">FRESH FINDS ONLY</p><h2 id="new-arrivals" className="mt-3 text-3xl font-black tracking-[-0.06em] sm:text-5xl">JUST DROPPED<span className="text-[#8aa51e]">.</span></h2></div><Link href="/products" className="text-xs font-bold underline decoration-2 underline-offset-4">VIEW ALL ↗</Link></div>
+        {latest.length ? <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4">{latest.map((product) => <ProductCard key={product.id} product={product} />)}</div> : <p className="mt-8 border-y border-line py-14 text-center text-sm text-muted">ยังไม่มีสินค้าที่ลงประกาศในขณะนี้ กลับมาเยี่ยมชมอีกครั้งเร็ว ๆ นี้</p>}
+      </section>
+
       <section aria-labelledby="categories" className="bg-[#f0efe9]">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 md:py-20 lg:px-8">
           <div className="flex items-end justify-between gap-4"><div><p className="text-[10px] font-bold tracking-[0.25em] text-muted">PICK YOUR PLAYGROUND</p><h2 id="categories" className="mt-3 text-3xl font-black tracking-[-0.06em] sm:text-5xl">SHOP BY CATEGORY<span className="text-[#8aa51e]">.</span></h2></div><Link href="/products" className="text-xs font-bold underline decoration-2 underline-offset-4">ALL ITEMS ↗</Link></div>
@@ -87,11 +92,6 @@ export default async function HomePage() {
             ))}
           </div>
         </div>
-      </section>
-
-      <section aria-labelledby="new-arrivals" className="mx-auto max-w-7xl px-4 py-14 sm:px-6 md:py-20 lg:px-8">
-        <div className="flex items-end justify-between gap-4"><div><p className="text-[10px] font-bold tracking-[0.25em] text-muted">FRESH FINDS ONLY</p><h2 id="new-arrivals" className="mt-3 text-3xl font-black tracking-[-0.06em] sm:text-5xl">JUST DROPPED<span className="text-[#8aa51e]">.</span></h2></div><Link href="/products" className="text-xs font-bold underline decoration-2 underline-offset-4">VIEW ALL ↗</Link></div>
-        {latest.length ? <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4">{latest.map((product) => <ProductCard key={product.id} product={product} />)}</div> : <p className="mt-8 border-y border-line py-14 text-center text-sm text-muted">ยังไม่มีสินค้าที่ลงประกาศในขณะนี้ กลับมาเยี่ยมชมอีกครั้งเร็ว ๆ นี้</p>}
       </section>
 
       <section aria-labelledby="brand-directory" className="border-y-2 border-black bg-white">
