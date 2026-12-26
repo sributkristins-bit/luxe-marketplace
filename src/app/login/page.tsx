@@ -1,4 +1,5 @@
 import { signIn, signOut, signUp } from "./actions";
+import { startSocialLogin } from "@/app/register/actions";
 import Link from "next/link";
 import { createAuthClient } from "@/lib/auth";
 
@@ -86,6 +87,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             <AccountForm title="เข้าสู่ระบบ" action={signIn} submit="เข้าสู่ระบบ" />
             <AccountForm title="สมัครสมาชิก" action={signUp} submit="สร้างบัญชี" newPassword />
           </div>
+          <form action={startSocialLogin} className="mt-5">
+            <button name="provider" value="google" className="min-h-12 w-full border border-line bg-white px-4 py-3 text-sm text-ink">Continue with Google</button>
+          </form>
           <div className="mt-5 flex flex-wrap gap-x-6 gap-y-3 text-sm">
             <Link href="/forgot-password" className="underline underline-offset-4">ลืมรหัสผ่าน / ตั้งรหัสใหม่</Link>
             <Link href="/resend-confirmation" className="underline underline-offset-4">ยังไม่ได้ยืนยันอีเมล? ส่งอีกครั้ง</Link>
