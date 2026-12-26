@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: luxe-market-preview-2026
+    runtime: node
+    plan: free
+    region: singapore
+    branch: recovery/unified-luxe-market
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start
+    healthCheckPath: /
+    envVars:
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: NEXT_PUBLIC_SITE_URL
+        value: https://luxe-market-preview-2026.onrender.com
