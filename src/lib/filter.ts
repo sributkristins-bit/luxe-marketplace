@@ -1,8 +1,8 @@
 // ค้นหา กรอง และเรียงสินค้า (ตอนต่อ Supabase ย้ายเงื่อนไขเหล่านี้ไปเป็น query ได้)
 import type { ProductWithSeller } from "@/types";
-import { allBrands } from "@/lib/brands";
+import { allBrands, brandKey } from "@/lib/brands";
 
-const catalogueBrandNames = new Set(allBrands.map((brand) => brand.toLocaleLowerCase()));
+const catalogueBrandNames = new Set(allBrands.map(brandKey));
 
 export const sortOptions = {
   newest: "มาใหม่ล่าสุด",
@@ -30,7 +30,7 @@ export function parseFilters(params: SearchParams): Filters {
   return {
     q: read("q"),
     category: read("category"),
-    brand: read("brand"),
+    brand: allBrands.find((brand) => brandKey(brand) === brandKey(read("brand"))) ?? read("brand"),
     condition: read("condition"),
     min: read("min"),
     max: read("max"),
@@ -55,8 +55,8 @@ export function filterProducts(items: ProductWithSeller[], f: Filters): ProductW
       (!f.category || p.category === f.category) &&
       (!f.brand ||
         (f.brand === "__other__"
-          ? !catalogueBrandNames.has(p.brand.trim().toLocaleLowerCase())
-          : p.brand.trim().toLocaleLowerCase() === f.brand.trim().toLocaleLowerCase())) &&
+          ? !catalogueBrandNames.has(brandKey(p.brand))
+          : p.brand.trim().toLocaleLowerCase() === brandKey(f.brand))) &&
       (!f.condition || p.condition === f.condition) &&
       p.priceThb >= min &&
       p.priceThb <= max,
