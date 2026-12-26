@@ -30,6 +30,8 @@ async function ensureProfile(
 }
 
 export async function signIn(form: FormData) {
+  const next = String(form.get("next") ?? "");
+  const safeNext = next === "/sell/start" ? next : "";
   const supabase = await createAuthClient();
   if (!supabase) redirect("/login?message=config");
 
@@ -41,6 +43,7 @@ export async function signIn(form: FormData) {
   if (profileError) redirect("/login?message=profile_failed");
 
   if (accountRole === "admin") redirect("/admin");
+  if (safeNext) redirect(safeNext);
   redirect(accountRole === "seller" ? "/sell" : "/products");
 }
 
