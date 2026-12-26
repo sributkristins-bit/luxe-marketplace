@@ -83,6 +83,12 @@ const brandGroupSource: { label: string; brands: string[] }[] = [
   },
 ];
 
+// Match catalogue names consistently across listing and directory views.
+export function brandKey(name: string): string {
+  return name.normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+    .trim().toLowerCase().replace(/\s+/g, " ").replace(/\s*\(ysl\)$/, "");
+}
+
 // Keep the catalogue unique across groups while preserving display order.
 const seenBrands = new Set<string>();
 export const brandGroups = brandGroupSource.map((group) => ({
@@ -90,8 +96,9 @@ export const brandGroups = brandGroupSource.map((group) => ({
   brands: group.brands
     .map((brand) => brand.trim())
     .filter((brand) => {
-      if (!brand || seenBrands.has(brand)) return false;
-      seenBrands.add(brand);
+      const key = brandKey(brand);
+      if (!key || seenBrands.has(key)) return false;
+      seenBrands.add(key);
       return true;
     }),
 }));
