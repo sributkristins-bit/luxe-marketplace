@@ -23,8 +23,8 @@ export async function GET(request: NextRequest) {
 
   // Preserve an existing Admin profile; never grant Admin from user-editable metadata.
   const metadata = user.user_metadata ?? {};
-  const roleParam = url.searchParams.get("role");
-  const requestedRole = roleParam === "seller" ? "seller" : "buyer";
+  // New OAuth signups always start as buyers; seller access requires the separate onboarding flow.
+  const requestedRole = "buyer";
 
   const displayName = String(
     metadata.display_name ?? metadata.full_name ?? metadata.name ?? user.email?.split("@")[0] ?? "สมาชิก",
