@@ -7,7 +7,7 @@ type BrandGroup = { label: string; brands: string[] };
 type CustomBrand = { name: string; count: number };
 
 const normalize = (value: string) =>
-  value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase().trim();
+  value.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase().trim();
 
 const productsUrl = (brand: string) => `/products?brand=${encodeURIComponent(brand)}`;
 
@@ -20,17 +20,17 @@ export function BrandsExplorer({
 }) {
   const [query, setQuery] = useState("");
   const [activeGroup, setActiveGroup] = useState("ทั้งหมด");
+  const [expandedGroup, setExpandedGroup] = useState<string | null>(null);
   const needle = normalize(query);
 
   const visibleGroups = useMemo(
-    () =>
-      groups
-        .filter((group) => activeGroup === "ทั้งหมด" || activeGroup === group.label)
-        .map((group) => ({
-          ...group,
-          brands: group.brands.filter((brand) => !needle || normalize(brand).includes(needle)),
-        }))
-        .filter((group) => group.brands.length > 0),
+    () => groups
+      .filter((group) => activeGroup === "ทั้งหมด" || activeGroup === group.label)
+      .map((group) => ({
+        ...group,
+        brands: group.brands.filter((brand) => !needle || normalize(brand).includes(needle)),
+      }))
+      .filter((group) => group.brands.length > 0),
     [groups, activeGroup, needle],
   );
 
@@ -38,124 +38,109 @@ export function BrandsExplorer({
     () => customBrands.filter((brand) => !needle || normalize(brand.name).includes(needle)),
     [customBrands, needle],
   );
-
   const showOther = activeGroup === "ทั้งหมด" || activeGroup === "แบรนด์อื่น ๆ";
   const totalBrands = groups.reduce((sum, group) => sum + group.brands.length, 0) + customBrands.length;
   const resultCount = visibleGroups.reduce((sum, group) => sum + group.brands.length, 0) + (showOther ? visibleCustomBrands.length : 0);
+  const searching = query.trim().length > 0;
 
   return (
     <div>
-      <div className="mx-auto max-w-2xl">
-        <label htmlFor="brand-search" className="mb-2 block text-xs tracking-[0.18em] text-muted">ค้นหาแบรนด์</label>
+      <div className="mx-auto max-w-3xl">
+        <label htmlFor="brand-search" className="mb-2 block text-xs font-semibold tracking-wide text-ink">ค้นหาแบรนด์ที่คุณสนใจ</label>
         <div className="flex border border-line bg-white">
-          <span aria-hidden="true" className="flex items-center px-4 text-muted">⌕</span>
+          <span aria-hidden="true" className="flex items-center px-4 text-lg text-muted">⌕</span>
           <input
             id="brand-search"
             type="search"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="พิมพ์ชื่อแบรนด์ เช่น Chanel, BOYY, Polène"
-            className="min-w-0 flex-1 bg-transparent px-2 py-4 text-sm text-ink outline-none"
+            onChange={(event) => { setQuery(event.target.value); setExpandedGroup(null); }}
+            placeholder="เช่น Chanel, BOYY, Polène"
+            className="min-w-0 flex-1 bg-transparent px-1 py-4 text-sm text-ink outline-none"
           />
-          {query && (
-            <button type="button" onClick={() => setQuery("")} className="px-4 text-xs text-muted hover:text-ink">
-              ล้าง
-            </button>
-          )}
+          {query && <button type="button" onClick={() => setQuery("")} className="px-4 text-xs text-muted hover:text-ink">ล้าง ×</button>}
         </div>
-        <p className="mt-2 text-xs text-muted">รวม {totalBrands.toLocaleString("th-TH")} แบรนด์ในแค็ตตาล็อกและแบรนด์อื่นที่มีสินค้าลงขาย</p>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs text-muted">{searching ? `พบ ${resultCount.toLocaleString("th-TH")} แบรนด์` : `เลือกชมได้ ${totalBrands.toLocaleString("th-TH")} แบรนด์`}</p>
+          {activeGroup !== "ทั้งหมด" && <button type="button" onClick={() => setActiveGroup("ทั้งหมด")} className="text-xs underline underline-offset-4">ล้างตัวกรอง</button>}
+        </div>
       </div>
 
-      <div className="mt-8 flex gap-2 overflow-x-auto pb-3" aria-label="กรองกลุ่มแบรนด์">
-        {[
-          "ทั้งหมด",
-          ...groups.map((group) => group.label),
-          "แบรนด์อื่น ๆ",
-        ].map((label) => (
+      <div className="mt-6 flex gap-2 overflow-x-auto pb-2" aria-label="เลือกกลุ่มแบรนด์">
+        {["ทั้งหมด", ...groups.map((group) => group.label), "แบรนด์อื่น ๆ"].map((label) => (
           <button
             key={label}
             type="button"
-            onClick={() => setActiveGroup(label)}
+            onClick={() => { setActiveGroup(label); setExpandedGroup(null); }}
             aria-pressed={activeGroup === label}
-            className={`shrink-0 border px-4 py-2 text-xs transition-colors ${
-              activeGroup === label
-                ? "border-ink bg-ink text-ivory"
-                : "border-line bg-transparent text-muted hover:border-ink hover:text-ink"
-            }`}
-          >
-            {label}
-          </button>
+            className={`shrink-0 border px-3 py-2 text-xs transition-colors ${activeGroup === label ? "border-ink bg-ink text-ivory" : "border-line text-muted hover:border-ink hover:text-ink"}`}
+          >{label}</button>
         ))}
       </div>
 
-      <p className="mt-2 text-xs text-muted" role="status">พบ {resultCount.toLocaleString("th-TH")} แบรนด์</p>
+      <div className="mt-5 border-t border-line">
+        {visibleGroups.map((group) => {
+          const isOpen = searching || expandedGroup === group.label;
+          return (
+            <section key={group.label} className="border-b border-line">
+              <button
+                type="button"
+                onClick={() => setExpandedGroup(isOpen && !searching ? null : group.label)}
+                aria-expanded={isOpen}
+                className="flex w-full items-center justify-between gap-4 py-5 text-left hover:text-muted"
+              >
+                <span className="min-w-0">
+                  <span className="block text-[10px] tracking-[0.2em] text-muted">BRAND COLLECTION</span>
+                  <span className="mt-1 block font-display text-xl sm:text-2xl">{group.label}</span>
+                </span>
+                <span className="flex shrink-0 items-center gap-3 text-xs text-muted">
+                  {group.brands.length} แบรนด์
+                  <span className="text-xl leading-none text-ink">{isOpen ? "−" : "+"}</span>
+                </span>
+              </button>
+              {isOpen && (
+                <div className="grid grid-cols-2 border-l border-t border-line pb-5 sm:grid-cols-3 lg:grid-cols-4">
+                  {group.brands.map((brand) => (
+                    <Link key={brand} href={productsUrl(brand)} className="group flex min-h-14 items-center justify-between gap-2 border-b border-r border-line px-3 py-3 hover:bg-white/60 sm:px-4">
+                      <span className="text-sm text-ink group-hover:underline group-hover:underline-offset-4">{brand}</span>
+                      <span aria-hidden="true" className="text-xs text-muted">↗</span>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </section>
+          );
+        })}
 
-      <div className="mt-8 space-y-12">
-        {visibleGroups.map((group, index) => (
-          <section key={group.label} aria-labelledby={`brand-group-${index}`}>
-            <div className="flex items-end justify-between gap-4 border-b border-line pb-3">
-              <div>
-                <p className="text-[10px] tracking-[0.22em] text-muted">COLLECTION {String(index + 1).padStart(2, "0")}</p>
-                <h2 id={`brand-group-${index}`} className="mt-1 font-display text-2xl md:text-3xl">{group.label}</h2>
-              </div>
-              <span className="text-xs text-muted">{group.brands.length} แบรนด์</span>
-            </div>
-            <div className="mt-4 grid grid-cols-2 border-l border-t border-line sm:grid-cols-3 lg:grid-cols-4">
-              {group.brands.map((brand) => (
-                <Link
-                  key={brand}
-                  href={productsUrl(brand)}
-                  className="group flex min-h-20 items-center justify-between gap-2 border-b border-r border-line bg-white/40 px-4 py-4 transition-colors hover:bg-offwhite"
-                >
-                  <span className="text-sm text-ink group-hover:underline group-hover:underline-offset-4">{brand}</span>
-                  <span aria-hidden="true" className="text-muted transition-transform group-hover:translate-x-1">↗</span>
-                </Link>
-              ))}
-            </div>
-          </section>
-        ))}
-
-        {showOther && (
-          <section aria-labelledby="other-brands">
-            <div className="flex items-end justify-between gap-4 border-b border-line pb-3">
-              <div>
-                <p className="text-[10px] tracking-[0.22em] text-muted">DISCOVER MORE</p>
-                <h2 id="other-brands" className="mt-1 font-display text-2xl md:text-3xl">แบรนด์อื่น ๆ</h2>
-              </div>
-              <Link href={productsUrl("__other__")} className="text-xs underline underline-offset-4">ดูสินค้าทั้งหมด</Link>
-            </div>
-            {visibleCustomBrands.length > 0 ? (
-              <div className="mt-4 grid grid-cols-2 border-l border-t border-line sm:grid-cols-3 lg:grid-cols-4">
-                {visibleCustomBrands.map((brand) => (
-                  <Link key={brand.name} href={productsUrl(brand.name)} className="group flex min-h-20 items-center justify-between gap-2 border-b border-r border-line bg-white/40 px-4 py-4 hover:bg-offwhite">
-                    <span className="text-sm text-ink group-hover:underline group-hover:underline-offset-4">{brand.name}</span>
-                    <span className="shrink-0 text-[10px] text-muted">{brand.count} รายการ</span>
-                  </Link>
-                ))}
-              </div>
-            ) : (
-              <p className="mt-4 border border-dashed border-line px-5 py-8 text-sm leading-7 text-muted">
-                {query ? "ไม่พบแบรนด์อื่นที่ตรงกับคำค้นหา" : "เมื่อมีผู้ขายลงสินค้าแบรนด์ที่อยู่นอกแค็ตตาล็อก รายชื่อจะแสดงในส่วนนี้โดยอัตโนมัติ"}
-              </p>
+        {showOther && (visibleCustomBrands.length > 0 || !searching) && (
+          <section className="border-b border-line">
+            <button
+              type="button"
+              onClick={() => setExpandedGroup(expandedGroup === "แบรนด์อื่น ๆ" ? null : "แบรนด์อื่น ๆ")}
+              aria-expanded={expandedGroup === "แบรนด์อื่น ๆ"}
+              className="flex w-full items-center justify-between gap-4 py-5 text-left"
+            >
+              <span><span className="block text-[10px] tracking-[0.2em] text-muted">DISCOVER MORE</span><span className="mt-1 block font-display text-xl sm:text-2xl">แบรนด์อื่น ๆ</span></span>
+              <span className="flex shrink-0 items-center gap-3 text-xs text-muted">{visibleCustomBrands.length} แบรนด์ <span className="text-xl text-ink">{expandedGroup === "แบรนด์อื่น ๆ" ? "−" : "+"}</span></span>
+            </button>
+            {expandedGroup === "แบรนด์อื่น ๆ" && (
+              visibleCustomBrands.length > 0 ? (
+                <div className="grid grid-cols-2 border-l border-t border-line pb-5 sm:grid-cols-3 lg:grid-cols-4">
+                  {visibleCustomBrands.map((brand) => <Link key={brand.name} href={productsUrl(brand.name)} className="flex min-h-14 items-center justify-between gap-2 border-b border-r border-line px-3 py-3 text-sm hover:bg-white/60 sm:px-4"><span>{brand.name}</span><span className="text-[10px] text-muted">{brand.count}</span></Link>)}
+                </div>
+              ) : <p className="pb-5 text-sm text-muted">เมื่อมีสินค้าแบรนด์อื่นลงขาย รายชื่อจะแสดงในส่วนนี้</p>
             )}
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 bg-ink px-5 py-5 text-ivory">
-              <div>
-                <p className="font-display text-xl">ไม่พบแบรนด์ที่กำลังมองหา?</p>
-                <p className="mt-1 text-xs text-stone">ค้นหาสินค้าจากแบรนด์อื่นที่ผู้ขายลงประกาศไว้</p>
-              </div>
-              <Link href={productsUrl("__other__")} className="border border-stone/50 px-4 py-3 text-xs hover:bg-white/10">เลือกชมแบรนด์อื่น ↗</Link>
-            </div>
           </section>
         )}
 
         {resultCount === 0 && (
-          <div className="border border-dashed border-line px-6 py-16 text-center">
+          <div className="py-16 text-center">
             <p className="font-display text-2xl">ไม่พบแบรนด์ที่ค้นหา</p>
-            <p className="mt-2 text-sm text-muted">ลองค้นหาด้วยชื่ออื่น หรือเลือกกลุ่มแบรนด์ทั้งหมด</p>
-            <button type="button" onClick={() => { setQuery(""); setActiveGroup("ทั้งหมด"); }} className="mt-5 border border-ink px-5 py-3 text-xs">แสดงแบรนด์ทั้งหมด</button>
+            <p className="mt-2 text-sm text-muted">ลองค้นหาด้วยชื่ออื่น หรือเลือกดูแบรนด์ทั้งหมด</p>
+            <button type="button" onClick={() => { setQuery(""); setActiveGroup("ทั้งหมด"); setExpandedGroup(null); }} className="mt-5 border border-ink px-5 py-3 text-xs">แสดงแบรนด์ทั้งหมด</button>
           </div>
         )}
       </div>
+      <p className="mt-5 text-xs leading-6 text-muted">เลือกชื่อแบรนด์เพื่อดูสินค้าที่ลงขายอยู่ใน LUXE MARKET</p>
     </div>
   );
 }
