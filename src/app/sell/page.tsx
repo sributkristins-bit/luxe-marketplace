@@ -9,7 +9,7 @@ import { availabilityLabel, conditionLabel, formatThb } from "@/lib/format";
 import { getCategories } from "@/lib/repository";
 
 const messages: Record<string, string> = {
-  submitted: "ลงสินค้าเรียบร้อยแล้ว สินค้าพร้อมแสดงบนเว็บไซต์",
+  submitted: "บันทึกประกาศแล้ว ดูสถานะได้ในรายการสินค้าของฉัน",
   invalid: "ข้อมูลไม่ครบหรือไม่ถูกต้อง ตรวจอีกครั้ง",
   image: "รูปต้องเป็น JPG, PNG หรือ WEBP และไม่เกิน 5 MB",
   image_limit: "ภาพรายละเอียดรวมได้ไม่เกิน 4 ภาพต่อสินค้า",
@@ -25,6 +25,13 @@ const statusLabel: Record<string, string> = {
   active: "ขึ้นเว็บแล้ว",
   hidden: "ถูกซ่อน",
   sold: "ขายแล้ว",
+};
+
+const statusDetails: Record<string, { description: string; style: string }> = {
+  pending: { description: "ประกาศอยู่ระหว่างรอตรวจสอบ", style: "bg-amber-100 text-amber-900" },
+  active: { description: "ประกาศแสดงในหน้ารายการสินค้าแล้ว", style: "bg-[#d6ff3f] text-black" },
+  hidden: { description: "ประกาศยังไม่แสดงในหน้ารายการสินค้า", style: "bg-black/10 text-ink" },
+  sold: { description: "รายการนี้ขายแล้ว", style: "bg-black text-white" },
 };
 
 const field = "mt-1 w-full min-w-0 border border-line bg-ivory px-3 py-3 text-base text-ink";
@@ -164,12 +171,16 @@ export default async function SellPage({
                 <br />
                 {formatThb(item.price_thb)}
               </span>
-              <span className="shrink-0 text-right text-muted">
-                {statusLabel[item.status] ?? item.status}
-                <br />
-                {availabilityLabel[item.availability as keyof typeof availabilityLabel] ?? item.availability}
+              <span className="flex flex-wrap items-start gap-2 sm:shrink-0 sm:flex-col sm:items-end">
+                <span className={`inline-block px-3 py-1 text-xs font-semibold ${statusDetails[item.status]?.style ?? "bg-black/10 text-ink"}`}>
+                  {statusLabel[item.status] ?? item.status}
+                </span>
+                <span className="text-xs text-muted">
+                  {availabilityLabel[item.availability as keyof typeof availabilityLabel] ?? item.availability}
+                </span>
               </span>
             </div>
+            {statusDetails[item.status] && <p className="mt-2 text-xs text-muted">{statusDetails[item.status].description}</p>}
             <div className="mt-3">
               <Link href={`/sell/${item.id}`} className="underline underline-offset-8">
                 แก้ไขข้อมูลสินค้า
