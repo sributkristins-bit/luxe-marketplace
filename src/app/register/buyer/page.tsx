@@ -5,7 +5,7 @@ const field = "mt-1 w-full border border-line bg-white px-4 py-3 text-base text-
 export default async function BuyerRegistration({ searchParams }: { searchParams: Promise<{ message?: string }> }) {
   const { message } = await searchParams;
   return <section className="mx-auto max-w-xl px-4 py-12 sm:py-16">
-    <Link href="/register/seller" className="text-xs underline underline-offset-4">ต้องการเปิดร้านค้า? สมัครผู้ขาย</Link>
+    <Link href="/sell/start" className="text-xs underline underline-offset-4">มีบัญชีแล้ว? เปิดสิทธิ์ผู้ขายภายหลังได้</Link>
     <p className="mt-8 text-xs tracking-[0.25em] text-muted">LUXE MARKET / BUYER</p>
     <h1 className="mt-3 font-display text-4xl sm:text-5xl">สร้างบัญชีผู้ซื้อ</h1>
     <p className="mt-3 text-sm leading-7 text-muted">สมัครเพื่อบันทึกสินค้า ติดต่อร้านค้า และติดตามรายการที่สนใจ</p>
