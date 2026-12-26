@@ -31,7 +31,7 @@ export async function Header() {
   }
 
   const visibleLinks = [...links];
-  if (accountRole === "seller") {
+  if (accountRole === "seller" || isAdmin) {
     visibleLinks.splice(6, 0, { href: "/sell/dashboard", label: "SELLER STUDIO" });
   }
   if (isAdmin) visibleLinks.push({ href: "/admin", label: "ADMIN" });
