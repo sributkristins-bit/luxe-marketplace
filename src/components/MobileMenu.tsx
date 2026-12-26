@@ -41,7 +41,16 @@ export function MobileMenu({ links, unreadCount = 0 }: { links: MenuLink[]; unre
   if (otherLinks.length) groups[2].links.push(...otherLinks);
 
   return (
-    <div ref={menuRef} className="relative z-50 shrink-0 xl:hidden">
+    <>
+      {open && (
+        <button
+          type="button"
+          aria-label="ปิดเมนู"
+          onClick={() => setOpen(false)}
+          className="fixed inset-0 z-40 cursor-default bg-black/20 xl:hidden"
+        />
+      )}
+      <div ref={menuRef} className="relative z-50 shrink-0 xl:hidden">
       <button
         type="button"
         aria-label={open ? "ปิดเมนู" : "เปิดเมนู"}
@@ -82,6 +91,7 @@ export function MobileMenu({ links, unreadCount = 0 }: { links: MenuLink[]; unre
           ))}
         </nav>
       )}
-    </div>
+      </div>
+    </>
   );
 }
