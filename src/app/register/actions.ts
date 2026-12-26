@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { createAuthClient } from "@/lib/auth";
 
 type Role = "buyer" | "seller";
-const providers = ["google", "facebook", "line"] as const;
+const providers = ["google"] as const;
 
 export async function registerWithEmail(form: FormData) {
   const role = String(form.get("role")) as Role;
